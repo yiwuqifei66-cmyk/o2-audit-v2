@@ -1,0 +1,7 @@
+# 强制统一使用 LF 换行符，防止 Windows/Linux/Docker 跨平台协作时因 CRLF 改变文件字节级 SHA-256 哈希
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.pdf binary
+*.onnx binary
