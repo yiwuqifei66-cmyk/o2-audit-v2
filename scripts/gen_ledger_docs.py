@@ -89,15 +89,33 @@ def write_ledger(rows: list[dict]) -> None:
 def write_graph(rows: list[dict]) -> None:
     graph = {
         "generated_by": "scripts/gen_ledger_docs.py",
+        "semantics": {
+            "rules": "规则键 → 它执行时依赖的算子（只能来自 engine.ops.CHECKS）",
+            "ops": "算子 → 直接依赖它的规则键（这一层就是'改算子'的传递闭包，算子之间不再互相依赖）",
+            "reuse": "规则键 → 与它共享算子的其它规则及共享算子（复用边界与回归范围的依据）",
+            "impact": "改一个算子/能力时要重建的规则集合；不在此集合内的规则可复用原产物哈希",
+        },
         "rules": {},
         "ops": {},
+        "reuse": {},
     }
     for row in rows:
+        if not row.get("spec_path"):
+            continue  # 没有 spec 的规则不进依赖图，否则影响分析会把它当可复用产物
         key = f"{row['rule_id']}@{row['version']}"
         graph["rules"][key] = sorted(row["deps"])
         for op in row["deps"]:
             graph["ops"].setdefault(op, []).append(key)
     graph["ops"] = {op: sorted(items) for op, items in sorted(graph["ops"].items())}
+    for key, deps in sorted(graph["rules"].items()):
+        shared: dict[str, list[str]] = {}
+        for other, other_deps in graph["rules"].items():
+            if other == key:
+                continue
+            common = sorted(set(deps) & set(other_deps))
+            if common:
+                shared[other] = common
+        graph["reuse"][key] = shared
     path = RULES / "dependency_graph.json"
     path.write_text(json.dumps(graph, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"graph: {path} ({len(graph['rules'])} rules, {len(graph['ops'])} ops)")
