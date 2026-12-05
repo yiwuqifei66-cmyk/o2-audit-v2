@@ -1,0 +1,398 @@
+[
+  {
+    "group_id": "B001 适用性闸门",
+    "rule_id": "B001",
+    "members": [
+      "b001-applicable",
+      "b001-not-applicable-power",
+      "b001-not-applicable-category"
+    ]
+  },
+  {
+    "group_id": "B001 阈值与载体",
+    "rule_id": "B001",
+    "members": [
+      "b001-90mm-printed-30",
+      "b001-90mm-tag-connected-30",
+      "b001-90mm-tag-31",
+      "b001-79mm-tag-31"
+    ]
+  },
+  {
+    "group_id": "B001 有效期闭区间",
+    "rule_id": "B001",
+    "members": [
+      "b001-end-day",
+      "b001-end-day-minus1",
+      "b001-start-after-end"
+    ]
+  },
+  {
+    "group_id": "B001 材料编号格式",
+    "rule_id": "B001",
+    "members": [
+      "b001-number-ok",
+      "b001-number-5digits"
+    ]
+  },
+  {
+    "group_id": "B001 不可读与缺失",
+    "rule_id": "B001",
+    "members": [
+      "b001-number-unreadable",
+      "b001-number-missing"
+    ]
+  },
+  {
+    "group_id": "B001 同包装材料冲突",
+    "rule_id": "B001",
+    "members": [
+      "b001-conflict-two-numbers",
+      "b001-single-label"
+    ]
+  },
+  {
+    "group_id": "B001 证明文件字段",
+    "rule_id": "B001",
+    "members": [
+      "b001-doc-ok",
+      "b001-doc-covers-missing"
+    ]
+  },
+  {
+    "group_id": "R007 包装型号与申报一致",
+    "rule_id": "R007",
+    "members": [
+      "r007-ok",
+      "r007-other-model"
+    ]
+  },
+  {
+    "group_id": "R008 套装组件集合",
+    "rule_id": "R008",
+    "members": [
+      "r008-set-equal",
+      "r008-set-missing-one"
+    ]
+  },
+  {
+    "group_id": "R009 多件序列号",
+    "rule_id": "R009",
+    "members": [
+      "r009-distinct",
+      "r009-duplicate"
+    ]
+  },
+  {
+    "group_id": "R010 主型号优先于兼容型号",
+    "rule_id": "R010",
+    "members": [
+      "r010-primary",
+      "r010-compat-only"
+    ]
+  },
+  {
+    "group_id": "R011 old_model 替代关系",
+    "rule_id": "R011",
+    "members": [
+      "r011-declared-relation",
+      "r011-parallel-listing"
+    ]
+  },
+  {
+    "group_id": "R012 数字 0/1 与字母 O/I",
+    "rule_id": "R012",
+    "members": [
+      "r012-exact",
+      "r012-confusable"
+    ]
+  },
+  {
+    "group_id": "R013 材料编号格式",
+    "rule_id": "R013",
+    "members": [
+      "r013-ok",
+      "r013-five-digits"
+    ]
+  },
+  {
+    "group_id": "R014 批次号日期与时序",
+    "rule_id": "R014",
+    "members": [
+      "r014-leap",
+      "r014-not-leap"
+    ]
+  },
+  {
+    "group_id": "R015 件数写法",
+    "rule_id": "R015",
+    "members": [
+      "r015-integer",
+      "r015-decimal"
+    ]
+  },
+  {
+    "group_id": "R016 支持地址",
+    "rule_id": "R016",
+    "members": [
+      "r016-https",
+      "r016-http"
+    ]
+  },
+  {
+    "group_id": "R017 启用日与截止日",
+    "rule_id": "R017",
+    "members": [
+      "r017-ordered",
+      "r017-reversed"
+    ]
+  },
+  {
+    "group_id": "R018 双语字段",
+    "rule_id": "R018",
+    "members": [
+      "r018-both",
+      "r018-missing-en"
+    ]
+  },
+  {
+    "group_id": "R031 六字文案完整",
+    "rule_id": "R031",
+    "members": [
+      "r031-full",
+      "r031-partial"
+    ]
+  },
+  {
+    "group_id": "R032 互斥文案",
+    "rule_id": "R032",
+    "members": [
+      "r032-indoor-only",
+      "r032-indoor-and-outdoor"
+    ]
+  },
+  {
+    "group_id": "R033 组装步骤",
+    "rule_id": "R033",
+    "members": [
+      "r033-ordered",
+      "r033-missing-step"
+    ]
+  },
+  {
+    "group_id": "R034 拆卸说明",
+    "rule_id": "R034",
+    "members": [
+      "r034-both",
+      "r034-missing-storage"
+    ]
+  },
+  {
+    "group_id": "R035 语言模式文案",
+    "rule_id": "R035",
+    "members": [
+      "r035-zh",
+      "r035-en-with-zh"
+    ]
+  },
+  {
+    "group_id": "R036 否定词",
+    "rule_id": "R036",
+    "members": [
+      "r036-correct",
+      "r036-missing-negation"
+    ]
+  },
+  {
+    "group_id": "R037 容量一致",
+    "rule_id": "R037",
+    "members": [
+      "r037-equal",
+      "r037-other"
+    ]
+  },
+  {
+    "group_id": "R038 净重不大于总重",
+    "rule_id": "R038",
+    "members": [
+      "r038-ordered",
+      "r038-reversed"
+    ]
+  },
+  {
+    "group_id": "R039 可调高度含申报值",
+    "rule_id": "R039",
+    "members": [
+      "r039-inside",
+      "r039-outside"
+    ]
+  },
+  {
+    "group_id": "R040 三类填充物合计 100%",
+    "rule_id": "R040",
+    "members": [
+      "r040-sum-100",
+      "r040-sum-90"
+    ]
+  },
+  {
+    "group_id": "R041 正背面标称重量 1%",
+    "rule_id": "R041",
+    "members": [
+      "r041-within-1pct",
+      "r041-beyond-1pct"
+    ]
+  },
+  {
+    "group_id": "R042 生产后 30 天内",
+    "rule_id": "R042",
+    "members": [
+      "r042-day-30",
+      "r042-day-31"
+    ]
+  },
+  {
+    "group_id": "R043 首页材料编号",
+    "rule_id": "R043",
+    "members": [
+      "r043-present",
+      "r043-absent"
+    ]
+  },
+  {
+    "group_id": "R044 证明文件有效期",
+    "rule_id": "R044",
+    "members": [
+      "r044-in-window",
+      "r044-expired"
+    ]
+  },
+  {
+    "group_id": "R045 覆盖型号逐项列出",
+    "rule_id": "R045",
+    "members": [
+      "r045-listed",
+      "r045-wildcard"
+    ]
+  },
+  {
+    "group_id": "R046 作废标记",
+    "rule_id": "R046",
+    "members": [
+      "r046-clear",
+      "r046-voided"
+    ]
+  },
+  {
+    "group_id": "R047 证明文件版本",
+    "rule_id": "R047",
+    "members": [
+      "r047-same",
+      "r047-newer"
+    ]
+  },
+  {
+    "group_id": "R048 撤回日期",
+    "rule_id": "R048",
+    "members": [
+      "r048-before",
+      "r048-on-day"
+    ]
+  },
+  {
+    "group_id": "R049 三方编号一致",
+    "rule_id": "R049",
+    "members": [
+      "r049-same",
+      "r049-doc-differs"
+    ]
+  },
+  {
+    "group_id": "R050 组件-型号配对",
+    "rule_id": "R050",
+    "members": [
+      "r050-pairs-ok",
+      "r050-pairs-swapped"
+    ]
+  },
+  {
+    "group_id": "R051 批次号落在区间内",
+    "rule_id": "R051",
+    "members": [
+      "r051-inside",
+      "r051-outside"
+    ]
+  },
+  {
+    "group_id": "R052 规格对应申报型号",
+    "rule_id": "R052",
+    "members": [
+      "r052-match",
+      "r052-mismatch"
+    ]
+  },
+  {
+    "group_id": "R053 包装与证明附图锚点",
+    "rule_id": "R053",
+    "members": [
+      "r053-match",
+      "r053-number-differs"
+    ]
+  },
+  {
+    "group_id": "R054 同号证明文件主体冲突",
+    "rule_id": "R054",
+    "members": [
+      "r054-single",
+      "r054-two-subjects"
+    ]
+  },
+  {
+    "group_id": "R055 充电说明的适用条件",
+    "rule_id": "R055",
+    "members": [
+      "r055-rechargeable-missing",
+      "r055-plugged-not-applicable"
+    ]
+  },
+  {
+    "group_id": "R056 多件时需内含物清单",
+    "rule_id": "R056",
+    "members": [
+      "r056-multi-with-list",
+      "r056-single-not-applicable"
+    ]
+  },
+  {
+    "group_id": "R057 编号载体二选一",
+    "rule_id": "R057",
+    "members": [
+      "r057-printed",
+      "r057-tag-not-connected"
+    ]
+  },
+  {
+    "group_id": "R058 生产日期决定型号前缀",
+    "rule_id": "R058",
+    "members": [
+      "r058-old",
+      "r058-new-date-old-prefix"
+    ]
+  },
+  {
+    "group_id": "R059 蓝版练习盒的空心圆冲突",
+    "rule_id": "R059",
+    "members": [
+      "r059-red-with-circle",
+      "r059-blue-conflict"
+    ]
+  },
+  {
+    "group_id": "R060 较小练习盒的附签缺口",
+    "rule_id": "R060",
+    "members": [
+      "r060-on-package",
+      "r060-tag-small"
+    ]
+  }
+]
