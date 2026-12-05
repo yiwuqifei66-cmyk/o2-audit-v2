@@ -1,0 +1,63 @@
+﻿rule_id,version,family,title,status,owner,spec_path,tests
+B001,3.0,BASE,基础规则（商品申报与包装材料审核）,tested,A,o2audit_v2/rules/specs/B001@3.0.json,tests/specs/test_b001.py
+B001,3.1,BASE,基础规则（商品申报与包装材料审核）,tested,A,o2audit_v2/rules/specs/B001@3.1.json,tests/specs/test_b001.py
+R001,3.0,F01,（待 Role B 视觉规则确稿）,pending,B,,
+R002,3.0,F01,（待 Role B 视觉规则确稿）,pending,B,,
+R003,3.0,F01,（待 Role B 视觉规则确稿）,pending,B,,
+R004,3.0,F01,（待 Role B 视觉规则确稿）,pending,B,,
+R005,3.0,F01,（待 Role B 视觉规则确稿）,pending,B,,
+R006,3.0,F01,（待 Role B 视觉规则确稿）,pending,B,,
+R007,3.0,F02,包装型号与申报匹配,tested,A,o2audit_v2/rules/specs/R007@3.0.json,tests/specs/test_r007.py
+R008,3.0,F02,套装型号覆盖,tested,A,o2audit_v2/rules/specs/R008@3.0.json,tests/specs/test_r008.py
+R009,3.0,F02,序列号唯一性,tested,A,o2audit_v2/rules/specs/R009@3.0.json,tests/specs/test_r009.py
+R010,3.0,F02,主型号与兼容型号分离,tested,A,o2audit_v2/rules/specs/R010@3.0.json,tests/specs/test_r010.py
+R011,3.0,F02,新旧型号映射核验,tested,A,o2audit_v2/rules/specs/R011@3.0.json,tests/specs/test_r011.py
+R012,3.0,F02,型号相似字符区分,tested,A,o2audit_v2/rules/specs/R012@3.0.json,tests/specs/test_r012.py
+R013,3.0,F03,练习材料编号格式,tested,A,o2audit_v2/rules/specs/R013@3.0.json,tests/specs/test_r013.py
+R014,3.0,F03,批次日期与流水号格式,tested,A,o2audit_v2/rules/specs/R014@3.0.json,tests/specs/test_r014.py
+R015,3.0,F03,整件数量格式,tested,A,o2audit_v2/rules/specs/R015@3.0.json,tests/specs/test_r015.py
+R016,3.0,F03,支持地址协议格式,tested,A,o2audit_v2/rules/specs/R016@3.0.json,tests/specs/test_r016.py
+R017,3.0,F03,日期区间有序,tested,A,o2audit_v2/rules/specs/R017@3.0.json,tests/specs/test_r017.py
+R018,3.0,F03,双语字段成对,tested,A,o2audit_v2/rules/specs/R018@3.0.json,tests/specs/test_r018.py
+R019,3.0,F04,（待 Role B 视觉规则确稿）,pending,B,,
+R020,3.0,F04,（待 Role B 视觉规则确稿）,pending,B,,
+R021,3.0,F04,（待 Role B 视觉规则确稿）,pending,B,,
+R022,3.0,F04,（待 Role B 视觉规则确稿）,pending,B,,
+R023,3.0,F04,（待 Role B 视觉规则确稿）,pending,B,,
+R024,3.0,F04,（待 Role B 视觉规则确稿）,pending,B,,
+R025,3.0,F05,（待 Role B 视觉规则确稿）,pending,B,,
+R026,3.0,F05,（待 Role B 视觉规则确稿）,pending,B,,
+R027,3.0,F05,（待 Role B 视觉规则确稿）,pending,B,,
+R028,3.0,F05,（待 Role B 视觉规则确稿）,pending,B,,
+R029,3.0,F05,（待 Role B 视觉规则确稿）,pending,B,,
+R030,3.0,F05,（待 Role B 视觉规则确稿）,pending,B,,
+R031,3.0,F06,固定警示完整出现,tested,A,o2audit_v2/rules/specs/R031@3.0.json,tests/specs/test_r031.py
+R032,3.0,F06,限制性文案不得自相矛盾,tested,A,o2audit_v2/rules/specs/R032@3.0.json,tests/specs/test_r032.py
+R033,3.0,F06,步骤顺序明确,tested,A,o2audit_v2/rules/specs/R033@3.0.json,tests/specs/test_r033.py
+R034,3.0,F06,例外场景说明,tested,A,o2audit_v2/rules/specs/R034@3.0.json,tests/specs/test_r034.py
+R035,3.0,F06,语言声明与关键句一致,tested,A,o2audit_v2/rules/specs/R035@3.0.json,tests/specs/test_r035.py
+R036,3.0,F06,否定词完整保留,tested,A,o2audit_v2/rules/specs/R036@3.0.json,tests/specs/test_r036.py
+R037,3.0,F07,容量单位换算一致,tested,A,o2audit_v2/rules/specs/R037@3.0.json,tests/specs/test_r037.py
+R038,3.0,F07,净重不大于总重,tested,A,o2audit_v2/rules/specs/R038@3.0.json,tests/specs/test_r038.py
+R039,3.0,F07,范围包含申报值,tested,A,o2audit_v2/rules/specs/R039@3.0.json,tests/specs/test_r039.py
+R040,3.0,F07,部件比例总和,tested,A,o2audit_v2/rules/specs/R040@3.0.json,tests/specs/test_r040.py
+R041,3.0,F07,双面数值容差,tested,A,o2audit_v2/rules/specs/R041@3.0.json,tests/specs/test_r041.py
+R042,3.0,F07,日期加天数有效期,tested,A,o2audit_v2/rules/specs/R042@3.0.json,tests/specs/test_r042.py
+R043,3.0,F08,证明文件编号必填,tested,A,o2audit_v2/rules/specs/R043@3.0.json,tests/specs/test_r043.py
+R044,3.0,F08,证明有效期覆盖,tested,A,o2audit_v2/rules/specs/R044@3.0.json,tests/specs/test_r044.py
+R045,3.0,F08,覆盖型号明确列出,tested,A,o2audit_v2/rules/specs/R045@3.0.json,tests/specs/test_r045.py
+R046,3.0,F08,作废状态优先,tested,A,o2audit_v2/rules/specs/R046@3.0.json,tests/specs/test_r046.py
+R047,3.0,F08,文件版本与申报一致,tested,A,o2audit_v2/rules/specs/R047@3.0.json,tests/specs/test_r047.py
+R048,3.0,F08,撤回日期边界,tested,A,o2audit_v2/rules/specs/R048@3.0.json,tests/specs/test_r048.py
+R049,3.0,F09,材料编号跨源一致,tested,A,o2audit_v2/rules/specs/R049@3.0.json,tests/specs/test_r049.py
+R050,3.0,F09,套装组件逐项对应,tested,A,o2audit_v2/rules/specs/R050@3.0.json,tests/specs/test_r050.py
+R051,3.0,F09,批次号在允许区间内,tested,A,o2audit_v2/rules/specs/R051@3.0.json,tests/specs/test_r051.py
+R052,3.0,F09,包装规格与证明规格对应,tested,A,o2audit_v2/rules/specs/R052@3.0.json,tests/specs/test_r052.py
+R053,3.0,F09,证明附图文字锚点匹配,tested,A,o2audit_v2/rules/specs/R053@3.0.json,tests/specs/test_r053.py
+R054,3.0,F09,共同编号不同主体冲突,tested,A,o2audit_v2/rules/specs/R054@3.0.json,tests/specs/test_r054.py
+R055,3.0,F10,充电品类条件触发,tested,A,o2audit_v2/rules/specs/R055@3.0.json,tests/specs/test_r055.py
+R056,3.0,F10,多件装数量条件触发,tested,A,o2audit_v2/rules/specs/R056@3.0.json,tests/specs/test_r056.py
+R057,3.0,F10,两种方案择一完整满足,tested,A,o2audit_v2/rules/specs/R057@3.0.json,tests/specs/test_r057.py
+R058,3.0,F10,生产日期决定版本,tested,A,o2audit_v2/rules/specs/R058@3.0.json,tests/specs/test_r058.py
+R059,3.0,F10,同级冲突条款处理,tested,A,o2audit_v2/rules/specs/R059@3.0.json,tests/specs/test_r059.py
+R060,3.0,F10,未定义阈值处理,tested,A,o2audit_v2/rules/specs/R060@3.0.json,tests/specs/test_r060.py
