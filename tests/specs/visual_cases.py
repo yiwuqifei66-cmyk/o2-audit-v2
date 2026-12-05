@@ -245,6 +245,9 @@ CASES["R026"] = [
     ("ambiguous_no_bbox", TASK("R026", PRACTICE),
      [PAGE(marks=[MARK("triangle", None), MARK("dot", [0.48, 0.18, 0.52, 0.22])])],
      "ambiguous", "applicable"),
+    ("applicable_without_scenario", TASK("R026", {}),
+     [PAGE(marks=[MARK("triangle", [0.4, 0.1, 0.6, 0.3]), MARK("dot", [0.48, 0.18, 0.52, 0.22])])],
+     "pass", "applicable"),
 ]
 
 CASES["R027"] = [
