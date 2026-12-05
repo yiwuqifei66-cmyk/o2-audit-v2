@@ -28,9 +28,55 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main() -> int:
-    _args = build_parser().parse_args()
-    raise NotImplementedError("TODO(Role C): 连接各子模块 CLI 分支入口")
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    if args.command == "build":
+        from .build.builder import run_build
+
+        report = run_build(args.rules, args.config, args.out)
+        print(
+            f"构建完成：{len(report['entries'])} 条规则版本（复用 {report['reused']} 条），"
+            f"失败或坏行 {len(report['errors'])} 条，目录 SHA-256：{report['artifact_sha256']}"
+        )
+        return int(bool(report["errors"]))
+
+    if args.command == "infer":
+        from .build.pipeline import run_infer
+
+        results = run_infer(args.input, args.artifacts, args.out)
+        err_count = sum(1 for row in results if row["execution_status"] == "error")
+        print(f"推理完成：{len(results)} 条单元，执行错误 {err_count} 条")
+        return 0
+
+    if args.command == "annotate":
+        from .build.pipeline import run_annotate
+
+        rows = run_annotate(args.input, args.targets, args.artifacts, args.out)
+        print(f"标注完成：产出 {len(rows)} 条标注记录")
+        return 0
+
+    if args.command == "iterate":
+        from .iterate.runner import run_iterate
+
+        report = run_iterate(args.base, args.feedback, args.input, args.out)
+        print(f"迭代完成：action={report['action']}，决策 {len(report['decisions'])} 条")
+        return 0
+
+    if args.command == "evaluate":
+        from .plugins.runner import evaluate_cli
+
+        evaluate_cli(args.plugin, args.inputs, args.outputs, args.references, args.out)
+        return 0
+
+    if args.command == "serve":
+        import uvicorn
+
+        from .workbench.app import create_app
+
+        uvicorn.run(create_app(args.runtime), host="127.0.0.1", port=args.port)
+        return 0
+
+    return 2
 
 
 if __name__ == "__main__":
