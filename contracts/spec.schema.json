@@ -1,29 +1,155 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$comment": "[Owner: Role A] 第 1 周由 A 主导细化并经 C Review 后冻结。定义声明式规则规约 RuleSpec。",
-  "title": "RuleSpec Contract (Draft Skeleton)",
+  "$comment": "[Owner: Role A] 合并版契约：仓库骨架的顶层键（operator_dependencies / applicability_gate / checks / conflict_checks）+ 官方 SOP 7 键（sop）+ 溯源字段（source_quotes / parameters）。第 1 周冻结，变更需 A/C 双人 Review。",
+  "title": "RuleSpec Contract v1",
   "type": "object",
+  "additionalProperties": false,
   "required": [
     "rule_id",
     "rule_version",
-    "operator_dependencies",
+    "family",
+    "title",
     "parameters",
+    "operator_dependencies",
+    "source_quotes",
     "applicability_gate",
-    "checks"
+    "checks",
+    "conflict_checks",
+    "clarifications",
+    "sop"
   ],
   "properties": {
-    "rule_id": { "type": "string" },
-    "rule_version": { "type": "string" },
-    "family": { "type": "string" },
-    "parameters": { "type": "object", "description": "TODO(Role A): 编译期提取的规则特定阈值与常量（如 tag_threshold_mm）" },
+    "rule_id": { "type": "string", "pattern": "^(B001|R[0-9]{3})$" },
+    "rule_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+$" },
+    "family": { "type": "string", "description": "F01..F10；B001 记作 BASE" },
+    "title": { "type": "string", "minLength": 1 },
+    "change_note": { "type": "string", "description": "与上一版本的差异；首个版本可为空串" },
+    "voided_policy": {
+      "type": "string",
+      "enum": ["exclude", "violate"],
+      "default": "exclude",
+      "description": "作废材料的作用域：exclude=排除出有效证据（B001/R001 族）；violate=出现作废即违规（R046）"
+    },
+    "parameters": {
+      "type": "object",
+      "description": "该规则版本的阈值与常量；编译期会与人工确认表 RULES_PARAMS 交叉校验，不一致直接构建失败",
+      "additionalProperties": { "type": ["number", "string", "boolean"] }
+    },
     "operator_dependencies": {
       "type": "array",
       "items": { "type": "string" },
-      "description": "TODO(Role A): 显式声明依赖的原子算子名，供增量构建计算传递依赖"
+      "description": "checks + conflict_checks 用到的算子名去重集合；编译期强校验，用于增量构建的传递依赖"
     },
-    "applicability_gate": { "type": "object", "description": "TODO(Role A): 适用性合取与短路条件定义" },
-    "conflict_checks": { "type": "array", "description": "TODO(Role A): 原文明示的优先冲突条款定义" },
-    "checks": { "type": "array", "description": "TODO(Role A): 原子检查步骤流水线" },
-    "clarifications": { "type": "array", "description": "TODO(Role A): 针对 R059/R060 等规则语义缺口的澄清声明" }
+    "source_quotes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["text"],
+        "properties": {
+          "text": { "type": "string", "minLength": 1 },
+          "section": { "type": "string" }
+        }
+      },
+      "description": "规则原文片段；编译期补 rule_text_sha256，保证“文内引用 = 运行依赖”"
+    },
+    "applicability_gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["all"],
+      "properties": {
+        "all": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["field"],
+            "properties": {
+              "field": { "type": "string", "description": "metadata 中的字段名" },
+              "op": { "type": "string", "enum": ["eq", "in"], "default": "eq" },
+              "eq": { "type": ["string", "number", "boolean"] },
+              "in": { "type": "array" }
+            }
+          }
+        }
+      }
+    },
+    "checks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "op", "params"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "op": { "type": "string", "description": "必须存在于 engine.ops.CHECKS" },
+          "params": { "type": "object" }
+        }
+      }
+    },
+    "conflict_checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "op", "params"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "op": { "type": "string" },
+          "params": { "type": "object" }
+        }
+      },
+      "description": "原文明示的优先冲突条款；命中即 ambiguous，优先于一般违规"
+    },
+    "clarifications": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["topic", "text"],
+        "properties": {
+          "topic": { "type": "string" },
+          "text": { "type": "string", "minLength": 1 },
+          "affects_whole_rule": { "type": "boolean", "default": false }
+        }
+      },
+      "description": "R059/R060 等语义缺口；affects_whole_rule 必须为 false，不得据此判整条 ambiguous"
+    },
+    "sop": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "applicability",
+        "facts_to_check",
+        "evidence_requirements",
+        "normalization",
+        "decision_order",
+        "label_conditions",
+        "clarifications"
+      ],
+      "properties": {
+        "applicability": { "type": "string", "minLength": 1 },
+        "facts_to_check": { "type": "array", "items": { "type": "string" } },
+        "evidence_requirements": { "type": "array", "items": { "type": "string" } },
+        "normalization": { "type": "string", "minLength": 1 },
+        "decision_order": {
+          "type": "array",
+          "items": { "type": "string", "enum": ["conflict", "violated", "unknown", "all_ok"] }
+        },
+        "label_conditions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["pass", "reject", "ambiguous"],
+          "properties": {
+            "pass": { "type": "string", "minLength": 1 },
+            "reject": { "type": "string", "minLength": 1 },
+            "ambiguous": { "type": "string", "minLength": 1 }
+          }
+        },
+        "clarifications": { "type": "array", "items": { "type": "string" } }
+      }
+    }
   }
 }
