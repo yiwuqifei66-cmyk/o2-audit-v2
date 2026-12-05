@@ -1,4 +1,4 @@
-# A / B / C 接口对齐（v2，2026-12-05）
+# A / B / C 接口对齐（v3，2026-12-05）
 
 > 用途：A（规则与引擎）已经能跑通手写 facts 的完整链路，接下来要接 B（视觉与事实）的真实抽取、接 C（平台与产品）的 CLI。这份文档把两边需要的契约一次写清，**按条回执即可**，不必再开会。
 >
@@ -10,16 +10,33 @@
 
 | 项 | 数字 | 位置 |
 |---|---|---|
-| 已冻结 spec | **44 / 44**（B001×2、F02/F03/F06/F07/F08/F09/F10 各 6 条） | `o2audit_v2/rules/specs/` |
-| 共享算子 | 46 个（全部无 rule_id 分支） | `o2audit_v2/engine/ops.py` |
+| 已冻结 spec | **62 / 62**（B001×2 + R001—R060 全部，含 B 族 18 条视觉/版式规则） | `o2audit_v2/rules/specs/` |
+| 共享算子 | 63 个（其中 17 个视觉/版式算子，全部无 rule_id 分支） | `o2audit_v2/engine/ops.py` |
 | 编译器 | 人工参数表 + 正文 mm 交叉校验 + `rule_text_sha256` | `o2audit_v2/engine/compiler.py` |
 | 解释器 | 五步状态机（闸门→作废隔离→冲突→violated>unknown→pass） | `o2audit_v2/engine/interpreter.py` |
-| 单测 | **202 个全绿**（`python -m unittest discover -s tests -t .`） | `tests/specs/` |
+| 单测 | **260 个全绿**（`python -m unittest discover -s tests -t .`） | `tests/specs/` |
 | 事实契约 | v1（页面→panels→fields，另有 lines/faces/occlusions/connections/marks/grid） | `contracts/facts.schema.json` |
 
-已补：`ledger.csv`（62 行，44 tested / 18 pending）、`dependency_graph.json`、`feedback_guard.py`（4 个单测）、`docs/sop-B001-3.0.md`、`docs/sop-B001-3.1.md`、`docs/policy.md`。剩余唯一未做：**44 条规则从未在真实图片上跑过**（等 B 的抽取与回执）。
+已补：`ledger.csv`（62 行，44 tested / 18 pending）、`dependency_graph.json`、`feedback_guard.py`（4 个单测）、`docs/sop-B001-3.0.md`、`docs/sop-B001-3.1.md`、`docs/policy.md`。剩余唯一未做：**所有规则从未在真实抽取结果上跑过**（等 B 的抽取与回执）。
 
 ---
+
+
+补充（v3）：B 族 18 条视觉/版式规则（R001—R006、R019—R030）的 spec 已由 A 写完并通过 54 个手写事实用例，
+但它们**全部依赖 B 的版面事实**才能工作：
+
+| 规则 | 依赖的事实字段 | 没有它时 A 的判定 |
+|---|---|---|
+| R001、R019 | `faces[].complete`、`faces[].face_id`、面板在页面中的 bbox | ambiguous（无法确认边界/位置） |
+| R002 | `faces[]` 是否覆盖 `required_faces` | ambiguous |
+| R004、R022、R057、R060 | `panels[].carrier.type`、`carrier.connection_visible`、`connections[]` | B001@3.1 与 R060 会直接判错 |
+| R005 | `occlusions[]`（`covers_field`）+ 补充视图面板 | ambiguous |
+| R021、R023 | `panels[]` 的边界（同标签判定）、`fields[].bbox`、`opening_cut_lines` | ambiguous |
+| R024—R030 | `marks[]`（shape/bbox/outline_only/inner_text/color/count）、`lines[]` 的字高 | ambiguous |
+| R050 | `grid{row_ids,col_ids,cells[]}` | ambiguous |
+
+也就是说：**A 的代码侧已就绪，B 每交一类事实，就有一批规则从 ambiguous 变成可判定。**
+优先级建议：`carrier`（影响 B001@3.1、R022、R057、R060）> `grid`（R050 六条）> `faces`（R001/R002/R019）> `marks`（R024—R030）。
 
 ## 1. 给 B：facts 输入契约（v1）
 
