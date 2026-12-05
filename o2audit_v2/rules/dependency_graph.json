@@ -1,0 +1,325 @@
+{
+  "generated_by": "scripts/gen_ledger_docs.py",
+  "rules": {
+    "B001@3.0": [
+      "carrier",
+      "doc_covers_model",
+      "doc_dates",
+      "doc_fields",
+      "doc_number_match",
+      "field_pair",
+      "material_conflict",
+      "model_matches",
+      "number_format"
+    ],
+    "B001@3.1": [
+      "carrier",
+      "doc_covers_model",
+      "doc_dates",
+      "doc_fields",
+      "doc_number_match",
+      "field_pair",
+      "material_conflict",
+      "model_matches",
+      "number_format"
+    ],
+    "R001@3.0": [],
+    "R002@3.0": [],
+    "R003@3.0": [],
+    "R004@3.0": [],
+    "R005@3.0": [],
+    "R006@3.0": [],
+    "R007@3.0": [
+      "model_matches"
+    ],
+    "R008@3.0": [
+      "component_set"
+    ],
+    "R009@3.0": [
+      "serials"
+    ],
+    "R010@3.0": [
+      "model_primary"
+    ],
+    "R011@3.0": [
+      "replacement"
+    ],
+    "R012@3.0": [
+      "model_strict"
+    ],
+    "R013@3.0": [
+      "number_format"
+    ],
+    "R014@3.0": [
+      "batch_code_format"
+    ],
+    "R015@3.0": [
+      "quantity_text"
+    ],
+    "R016@3.0": [
+      "url_format"
+    ],
+    "R017@3.0": [
+      "date_pair_order"
+    ],
+    "R018@3.0": [
+      "bilingual_fields"
+    ],
+    "R019@3.0": [],
+    "R020@3.0": [],
+    "R021@3.0": [],
+    "R022@3.0": [],
+    "R023@3.0": [],
+    "R024@3.0": [],
+    "R025@3.0": [],
+    "R026@3.0": [],
+    "R027@3.0": [],
+    "R028@3.0": [],
+    "R029@3.0": [],
+    "R030@3.0": [],
+    "R031@3.0": [
+      "text_required"
+    ],
+    "R032@3.0": [
+      "text_exclusive"
+    ],
+    "R033@3.0": [
+      "sequence_steps"
+    ],
+    "R034@3.0": [
+      "detach_pair"
+    ],
+    "R035@3.0": [
+      "language_warning"
+    ],
+    "R036@3.0": [
+      "negation_warning"
+    ],
+    "R037@3.0": [
+      "capacity_match"
+    ],
+    "R038@3.0": [
+      "weights_order"
+    ],
+    "R039@3.0": [
+      "height_range"
+    ],
+    "R040@3.0": [
+      "percentages_sum"
+    ],
+    "R041@3.0": [
+      "two_face_weights"
+    ],
+    "R042@3.0": [
+      "use_within_days"
+    ],
+    "R043@3.0": [
+      "doc_home_number"
+    ],
+    "R044@3.0": [
+      "doc_dates"
+    ],
+    "R045@3.0": [
+      "covers_listed"
+    ],
+    "R046@3.0": [
+      "doc_voided"
+    ],
+    "R047@3.0": [
+      "doc_version"
+    ],
+    "R048@3.0": [
+      "doc_withdrawal"
+    ],
+    "R049@3.0": [
+      "triple_number"
+    ],
+    "R050@3.0": [
+      "component_pairs"
+    ],
+    "R051@3.0": [
+      "batch_in_interval"
+    ],
+    "R052@3.0": [
+      "spec_match"
+    ],
+    "R053@3.0": [
+      "anchor_fields"
+    ],
+    "R054@3.0": [
+      "contact_conflict"
+    ],
+    "R055@3.0": [
+      "text_required"
+    ],
+    "R056@3.0": [
+      "text_required"
+    ],
+    "R057@3.0": [
+      "number_scheme"
+    ],
+    "R058@3.0": [
+      "model_prefix_by_date"
+    ],
+    "R059@3.0": [
+      "practice_circle"
+    ],
+    "R060@3.0": [
+      "small_box_model"
+    ]
+  },
+  "ops": {
+    "anchor_fields": [
+      "R053@3.0"
+    ],
+    "batch_code_format": [
+      "R014@3.0"
+    ],
+    "batch_in_interval": [
+      "R051@3.0"
+    ],
+    "bilingual_fields": [
+      "R018@3.0"
+    ],
+    "capacity_match": [
+      "R037@3.0"
+    ],
+    "carrier": [
+      "B001@3.0",
+      "B001@3.1"
+    ],
+    "component_pairs": [
+      "R050@3.0"
+    ],
+    "component_set": [
+      "R008@3.0"
+    ],
+    "contact_conflict": [
+      "R054@3.0"
+    ],
+    "covers_listed": [
+      "R045@3.0"
+    ],
+    "date_pair_order": [
+      "R017@3.0"
+    ],
+    "detach_pair": [
+      "R034@3.0"
+    ],
+    "doc_covers_model": [
+      "B001@3.0",
+      "B001@3.1"
+    ],
+    "doc_dates": [
+      "B001@3.0",
+      "B001@3.1",
+      "R044@3.0"
+    ],
+    "doc_fields": [
+      "B001@3.0",
+      "B001@3.1"
+    ],
+    "doc_home_number": [
+      "R043@3.0"
+    ],
+    "doc_number_match": [
+      "B001@3.0",
+      "B001@3.1"
+    ],
+    "doc_version": [
+      "R047@3.0"
+    ],
+    "doc_voided": [
+      "R046@3.0"
+    ],
+    "doc_withdrawal": [
+      "R048@3.0"
+    ],
+    "field_pair": [
+      "B001@3.0",
+      "B001@3.1"
+    ],
+    "height_range": [
+      "R039@3.0"
+    ],
+    "language_warning": [
+      "R035@3.0"
+    ],
+    "material_conflict": [
+      "B001@3.0",
+      "B001@3.1"
+    ],
+    "model_matches": [
+      "B001@3.0",
+      "B001@3.1",
+      "R007@3.0"
+    ],
+    "model_prefix_by_date": [
+      "R058@3.0"
+    ],
+    "model_primary": [
+      "R010@3.0"
+    ],
+    "model_strict": [
+      "R012@3.0"
+    ],
+    "negation_warning": [
+      "R036@3.0"
+    ],
+    "number_format": [
+      "B001@3.0",
+      "B001@3.1",
+      "R013@3.0"
+    ],
+    "number_scheme": [
+      "R057@3.0"
+    ],
+    "percentages_sum": [
+      "R040@3.0"
+    ],
+    "practice_circle": [
+      "R059@3.0"
+    ],
+    "quantity_text": [
+      "R015@3.0"
+    ],
+    "replacement": [
+      "R011@3.0"
+    ],
+    "sequence_steps": [
+      "R033@3.0"
+    ],
+    "serials": [
+      "R009@3.0"
+    ],
+    "small_box_model": [
+      "R060@3.0"
+    ],
+    "spec_match": [
+      "R052@3.0"
+    ],
+    "text_exclusive": [
+      "R032@3.0"
+    ],
+    "text_required": [
+      "R031@3.0",
+      "R055@3.0",
+      "R056@3.0"
+    ],
+    "triple_number": [
+      "R049@3.0"
+    ],
+    "two_face_weights": [
+      "R041@3.0"
+    ],
+    "url_format": [
+      "R016@3.0"
+    ],
+    "use_within_days": [
+      "R042@3.0"
+    ],
+    "weights_order": [
+      "R038@3.0"
+    ]
+  }
+}
