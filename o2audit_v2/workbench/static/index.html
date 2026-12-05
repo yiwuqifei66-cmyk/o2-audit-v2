@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SHEIN O2 商品审核工作台 (v2)</title>
+  <link rel="stylesheet" href="/static/workbench.css">
+  <script type="module" src="/static/workbench.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">跳至主工作区</a>
+  <header class="app-header">
+    <a class="brand" href="#audits">
+      <span class="brand-badge">O2</span>
+      <span><strong>商品审核工作台</strong><small>SHEIN O2 · v2</small></span>
+    </a>
+    <nav class="main-nav" aria-label="功能导航">
+      <a href="#audits" data-view="audits">审核证据</a>
+      <a href="#rules" data-view="rules">规则管理</a>
+      <a href="#builds" data-view="builds">构建状态</a>
+      <a href="#versions" data-view="versions">版本比较</a>
+      <a href="#plugins" data-view="plugins">插件配置</a>
+    </nav>
+    <div class="active-pill" title="当前活动产物目录 SHA-256">
+      <span class="dot" id="active-dot"></span>
+      <div><span>活动产物</span><code id="active-hash">未激活</code></div>
+    </div>
+  </header>
+  <main id="content" tabindex="-1"></main>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <dialog id="modal" class="modal">
+    <div class="modal-head">
+      <strong id="modal-title">详情</strong>
+      <form method="dialog"><button class="btn quiet">关闭</button></form>
+    </div>
+    <div id="modal-body" class="modal-body"></div>
+  </dialog>
+</body>
+</html>
