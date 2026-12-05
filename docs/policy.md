@@ -33,5 +33,5 @@
 
 ## 6. 当前状态（自动生成）
 
-- spec 版本：62 个；已配测试：44 个。
+- spec 版本：62 个；已配测试：62 个。
 - 台账：`o2audit_v2/rules/ledger.csv`；依赖图：`o2audit_v2/rules/dependency_graph.json`。

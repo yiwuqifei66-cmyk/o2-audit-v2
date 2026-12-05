@@ -1,12 +1,12 @@
 ﻿rule_id,version,family,title,status,owner,spec_path,tests
 B001,3.0,BASE,基础规则（商品申报与包装材料审核）,tested,A,o2audit_v2/rules/specs/B001@3.0.json,tests/specs/test_b001.py
 B001,3.1,BASE,基础规则（商品申报与包装材料审核）,tested,A,o2audit_v2/rules/specs/B001@3.1.json,tests/specs/test_b001.py
-R001,3.0,F01,（待 Role B 视觉规则确稿）,pending,B,,
-R002,3.0,F01,（待 Role B 视觉规则确稿）,pending,B,,
-R003,3.0,F01,（待 Role B 视觉规则确稿）,pending,B,,
-R004,3.0,F01,（待 Role B 视觉规则确稿）,pending,B,,
-R005,3.0,F01,（待 Role B 视觉规则确稿）,pending,B,,
-R006,3.0,F01,（待 Role B 视觉规则确稿）,pending,B,,
+R001,3.0,F01,外包装主面实拍,tested,A,o2audit_v2/rules/specs/R001@3.0.json,tests/specs/test_r001.py
+R002,3.0,F01,检查面齐全,tested,A,o2audit_v2/rules/specs/R002@3.0.json,tests/specs/test_r002.py
+R003,3.0,F01,证明文件页数完整,tested,A,o2audit_v2/rules/specs/R003@3.0.json,tests/specs/test_r003.py
+R004,3.0,F01,附签连接关系,tested,A,o2audit_v2/rules/specs/R004@3.0.json,tests/specs/test_r004.py
+R005,3.0,F01,遮挡补充视图,tested,A,o2audit_v2/rules/specs/R005@3.0.json,tests/specs/test_r005.py
+R006,3.0,F01,实物标识须实拍,tested,A,o2audit_v2/rules/specs/R006@3.0.json,tests/specs/test_r006.py
 R007,3.0,F02,包装型号与申报匹配,tested,A,o2audit_v2/rules/specs/R007@3.0.json,tests/specs/test_r007.py
 R008,3.0,F02,套装型号覆盖,tested,A,o2audit_v2/rules/specs/R008@3.0.json,tests/specs/test_r008.py
 R009,3.0,F02,序列号唯一性,tested,A,o2audit_v2/rules/specs/R009@3.0.json,tests/specs/test_r009.py
@@ -19,18 +19,18 @@ R015,3.0,F03,整件数量格式,tested,A,o2audit_v2/rules/specs/R015@3.0.json,te
 R016,3.0,F03,支持地址协议格式,tested,A,o2audit_v2/rules/specs/R016@3.0.json,tests/specs/test_r016.py
 R017,3.0,F03,日期区间有序,tested,A,o2audit_v2/rules/specs/R017@3.0.json,tests/specs/test_r017.py
 R018,3.0,F03,双语字段成对,tested,A,o2audit_v2/rules/specs/R018@3.0.json,tests/specs/test_r018.py
-R019,3.0,F04,（待 Role B 视觉规则确稿）,pending,B,,
-R020,3.0,F04,（待 Role B 视觉规则确稿）,pending,B,,
-R021,3.0,F04,（待 Role B 视觉规则确稿）,pending,B,,
-R022,3.0,F04,（待 Role B 视觉规则确稿）,pending,B,,
-R023,3.0,F04,（待 Role B 视觉规则确稿）,pending,B,,
-R024,3.0,F04,（待 Role B 视觉规则确稿）,pending,B,,
-R025,3.0,F05,（待 Role B 视觉规则确稿）,pending,B,,
-R026,3.0,F05,（待 Role B 视觉规则确稿）,pending,B,,
-R027,3.0,F05,（待 Role B 视觉规则确稿）,pending,B,,
-R028,3.0,F05,（待 Role B 视觉规则确稿）,pending,B,,
-R029,3.0,F05,（待 Role B 视觉规则确稿）,pending,B,,
-R030,3.0,F05,（待 Role B 视觉规则确稿）,pending,B,,
+R019,3.0,F04,标签位于正面,tested,A,o2audit_v2/rules/specs/R019@3.0.json,tests/specs/test_r019.py
+R020,3.0,F04,序列号位于本体,tested,A,o2audit_v2/rules/specs/R020@3.0.json,tests/specs/test_r020.py
+R021,3.0,F04,同标签承载两字段,tested,A,o2audit_v2/rules/specs/R021@3.0.json,tests/specs/test_r021.py
+R022,3.0,F04,小包装的编号位置,tested,A,o2audit_v2/rules/specs/R022@3.0.json,tests/specs/test_r022.py
+R023,3.0,F04,开封切线避开字段,tested,A,o2audit_v2/rules/specs/R023@3.0.json,tests/specs/test_r023.py
+R024,3.0,F05,标志位于上半区,tested,A,o2audit_v2/rules/specs/R024@3.0.json,tests/specs/test_r024.py
+R025,3.0,F05,空心圆标,tested,A,o2audit_v2/rules/specs/R025@3.0.json,tests/specs/test_r025.py
+R026,3.0,F05,三角点标,tested,A,o2audit_v2/rules/specs/R026@3.0.json,tests/specs/test_r026.py
+R027,3.0,F05,圆标在方标左侧,tested,A,o2audit_v2/rules/specs/R027@3.0.json,tests/specs/test_r027.py
+R028,3.0,F05,版本色点,tested,A,o2audit_v2/rules/specs/R028@3.0.json,tests/specs/test_r028.py
+R029,3.0,F05,恰好三个星标,tested,A,o2audit_v2/rules/specs/R029@3.0.json,tests/specs/test_r029.py
+R030,3.0,F05,标志与文字高度比,tested,A,o2audit_v2/rules/specs/R030@3.0.json,tests/specs/test_r030.py
 R031,3.0,F06,固定警示完整出现,tested,A,o2audit_v2/rules/specs/R031@3.0.json,tests/specs/test_r031.py
 R032,3.0,F06,限制性文案不得自相矛盾,tested,A,o2audit_v2/rules/specs/R032@3.0.json,tests/specs/test_r032.py
 R033,3.0,F06,步骤顺序明确,tested,A,o2audit_v2/rules/specs/R033@3.0.json,tests/specs/test_r033.py

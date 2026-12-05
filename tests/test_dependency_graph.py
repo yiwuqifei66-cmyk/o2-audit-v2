@@ -68,10 +68,10 @@ class DependencyGraphTest(unittest.TestCase):
                 self.assertIn(key, reuse[other])
                 self.assertEqual(reuse[other][key], shared)
 
-    def test_carrier_change_only_rebuilds_b001(self):
+    def test_carrier_change_rebuilds_b001_and_r022(self):
         affected, unknown = self.impact.affected_by_ops(self.graph, ["carrier"])
         self.assertEqual(unknown, [])
-        self.assertEqual(sorted(affected), ["B001@3.0", "B001@3.1"])
+        self.assertEqual(sorted(affected), ["B001@3.0", "B001@3.1", "R022@3.0"])
 
     def test_shared_text_operator_rebuilds_all_its_users(self):
         affected, _ = self.impact.affected_by_ops(self.graph, ["text_required"])

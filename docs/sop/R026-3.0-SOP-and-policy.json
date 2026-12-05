@@ -1,0 +1,128 @@
+{
+  "template_only": false,
+  "rule_id": "R026",
+  "rule_version": "3.0",
+  "source_quotes": [
+    "F05 图形与视觉关系\n\n“三角点标”由闭合三角形边框与框内一个实心点组成。缺少任一元素、点在框外或有多个点不符合。"
+  ],
+  "sop": {
+    "applicability": {
+      "text": "{'summary': 'scenario.is_practice_box'}",
+      "gate": [
+        {
+          "field": "scenario.is_practice_box",
+          "op": "eq",
+          "eq": true
+        }
+      ]
+    },
+    "facts_to_check": [
+      {
+        "seq": 1,
+        "op": "triangle_dot",
+        "params": {},
+        "description": "`triangle_dot`：三角点标"
+      }
+    ],
+    "evidence_requirements": [
+      "结论需引用本单元材料与源页码；视觉结论需引用对应图片"
+    ],
+    "normalization": [
+      "['文本 NFKC + 去首尾空白；bbox 为归一化 xyxy']"
+    ],
+    "decision_order": [
+      "conflict",
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": [
+        "['全部检查通过']"
+      ],
+      "reject": [
+        "['任一检查明确不满足']"
+      ],
+      "ambiguous": [
+        "['检查无法确认，或材料冲突']"
+      ]
+    },
+    "clarifications": [
+      "点必须落在三角边框内；多个点同样不满足。"
+    ]
+  },
+  "build_policy": {
+    "labeling_plan": {
+      "targets": [
+        "型号 完整字段行",
+        "材料编号 完整字段行"
+      ],
+      "rule": "只回传目标材料与页码；不可读时 value=null、status=unreadable，不推断遮挡内容。"
+    },
+    "model_and_tool_config": {
+      "ocr": "rapidocr（本地，确定性）",
+      "vlm": "可选，仅用于兜底语义；不参与结论标签的可复现路径",
+      "deterministic": true
+    },
+    "evaluation_plugins": [
+      "conclusion",
+      "evidence"
+    ],
+    "resource_budget": {
+      "cost_units": "unknown",
+      "note": "未知不得填 0；不参与评分"
+    },
+    "promotion_conditions": [
+      "候选在保护集无新增联合错误",
+      "repair 联合准确率不低于 baseline",
+      "repair/protected 四份对照均无 missing/invalid"
+    ],
+    "rollback_conditions": [
+      "任一保护集单元由正确变为错误",
+      "出现新的 execution_status=error 或 invalid 记录",
+      "活动指针指向的产物哈希与运行产物不一致"
+    ],
+    "atomic_capabilities": [
+      "triangle_dot"
+    ],
+    "reuse_decisions": [
+      {
+        "capability": "triangle_dot",
+        "shared_with": [],
+        "why": "同一算子在不同规则间复用；只通过 checks.params 区分语义，不复制代码。"
+      }
+    ],
+    "data_requirements": {
+      "task_fields": [
+        "rule_id",
+        "rule_version",
+        "review_date",
+        "metadata",
+        "materials"
+      ],
+      "metadata_paths": [
+        "scenario.is_practice_box"
+      ],
+      "material_roles": [
+        "package_photos",
+        "document"
+      ],
+      "required_facts": [
+        "`triangle_dot`：三角点标"
+      ]
+    },
+    "quality_gates": {
+      "label_and_applicability": "对照组每组全部成员正确",
+      "contrast_groups": "R026@3.0 至少 1 组（tests/contrast）",
+      "invalid_records": 0,
+      "missing_records": 0
+    }
+  },
+  "artifact": {
+    "version": "local-v1",
+    "source_hash": "2a57d61744e2b0c9112712d32972d3c750bbcedbc1ee95a7ff33619cd2f54ed3",
+    "dependencies": [
+      "triangle_dot"
+    ]
+  }
+}

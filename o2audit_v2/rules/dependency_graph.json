@@ -29,6 +29,24 @@
       "model_matches",
       "number_format"
     ],
+    "R001@3.0": [
+      "face_bounds"
+    ],
+    "R002@3.0": [
+      "required_faces"
+    ],
+    "R003@3.0": [
+      "doc_page_count"
+    ],
+    "R004@3.0": [
+      "tag_connection"
+    ],
+    "R005@3.0": [
+      "occlusion_supplement"
+    ],
+    "R006@3.0": [
+      "photo_only"
+    ],
     "R007@3.0": [
       "model_matches"
     ],
@@ -64,6 +82,42 @@
     ],
     "R018@3.0": [
       "bilingual_fields"
+    ],
+    "R019@3.0": [
+      "label_on_face"
+    ],
+    "R020@3.0": [
+      "serial_on_product"
+    ],
+    "R021@3.0": [
+      "same_label"
+    ],
+    "R022@3.0": [
+      "carrier"
+    ],
+    "R023@3.0": [
+      "cut_avoid"
+    ],
+    "R024@3.0": [
+      "mark_upper_half"
+    ],
+    "R025@3.0": [
+      "circle_mark"
+    ],
+    "R026@3.0": [
+      "triangle_dot"
+    ],
+    "R027@3.0": [
+      "circle_left_of_square"
+    ],
+    "R028@3.0": [
+      "colored_dot"
+    ],
+    "R029@3.0": [
+      "three_stars"
+    ],
+    "R030@3.0": [
+      "mark_vs_text_height"
     ],
     "R031@3.0": [
       "text_required"
@@ -174,7 +228,17 @@
     ],
     "carrier": [
       "B001@3.0",
-      "B001@3.1"
+      "B001@3.1",
+      "R022@3.0"
+    ],
+    "circle_left_of_square": [
+      "R027@3.0"
+    ],
+    "circle_mark": [
+      "R025@3.0"
+    ],
+    "colored_dot": [
+      "R028@3.0"
     ],
     "component_pairs": [
       "R050@3.0"
@@ -187,6 +251,9 @@
     ],
     "covers_listed": [
       "R045@3.0"
+    ],
+    "cut_avoid": [
+      "R023@3.0"
     ],
     "date_pair_order": [
       "R017@3.0"
@@ -214,6 +281,9 @@
       "B001@3.0",
       "B001@3.1"
     ],
+    "doc_page_count": [
+      "R003@3.0"
+    ],
     "doc_version": [
       "R047@3.0"
     ],
@@ -223,6 +293,9 @@
     "doc_withdrawal": [
       "R048@3.0"
     ],
+    "face_bounds": [
+      "R001@3.0"
+    ],
     "field_pair": [
       "B001@3.0",
       "B001@3.1"
@@ -230,8 +303,17 @@
     "height_range": [
       "R039@3.0"
     ],
+    "label_on_face": [
+      "R019@3.0"
+    ],
     "language_warning": [
       "R035@3.0"
+    ],
+    "mark_upper_half": [
+      "R024@3.0"
+    ],
+    "mark_vs_text_height": [
+      "R030@3.0"
     ],
     "material_conflict": [
       "B001@3.0",
@@ -262,8 +344,14 @@
     "number_scheme": [
       "R057@3.0"
     ],
+    "occlusion_supplement": [
+      "R005@3.0"
+    ],
     "percentages_sum": [
       "R040@3.0"
+    ],
+    "photo_only": [
+      "R006@3.0"
     ],
     "practice_circle": [
       "R059@3.0"
@@ -274,8 +362,17 @@
     "replacement": [
       "R011@3.0"
     ],
+    "required_faces": [
+      "R002@3.0"
+    ],
+    "same_label": [
+      "R021@3.0"
+    ],
     "sequence_steps": [
       "R033@3.0"
+    ],
+    "serial_on_product": [
+      "R020@3.0"
     ],
     "serials": [
       "R009@3.0"
@@ -286,6 +383,9 @@
     "spec_match": [
       "R052@3.0"
     ],
+    "tag_connection": [
+      "R004@3.0"
+    ],
     "text_exclusive": [
       "R032@3.0"
     ],
@@ -293,6 +393,12 @@
       "R031@3.0",
       "R055@3.0",
       "R056@3.0"
+    ],
+    "three_stars": [
+      "R029@3.0"
+    ],
+    "triangle_dot": [
+      "R026@3.0"
     ],
     "triple_number": [
       "R049@3.0"
@@ -329,6 +435,9 @@
       "R013@3.0": [
         "number_format"
       ],
+      "R022@3.0": [
+        "carrier"
+      ],
       "R044@3.0": [
         "doc_dates"
       ]
@@ -351,10 +460,19 @@
       "R013@3.0": [
         "number_format"
       ],
+      "R022@3.0": [
+        "carrier"
+      ],
       "R044@3.0": [
         "doc_dates"
       ]
     },
+    "R001@3.0": {},
+    "R002@3.0": {},
+    "R003@3.0": {},
+    "R004@3.0": {},
+    "R005@3.0": {},
+    "R006@3.0": {},
     "R007@3.0": {
       "B001@3.0": [
         "model_matches"
@@ -381,6 +499,25 @@
     "R016@3.0": {},
     "R017@3.0": {},
     "R018@3.0": {},
+    "R019@3.0": {},
+    "R020@3.0": {},
+    "R021@3.0": {},
+    "R022@3.0": {
+      "B001@3.0": [
+        "carrier"
+      ],
+      "B001@3.1": [
+        "carrier"
+      ]
+    },
+    "R023@3.0": {},
+    "R024@3.0": {},
+    "R025@3.0": {},
+    "R026@3.0": {},
+    "R027@3.0": {},
+    "R028@3.0": {},
+    "R029@3.0": {},
+    "R030@3.0": {},
     "R031@3.0": {
       "R055@3.0": [
         "text_required"

@@ -1,0 +1,128 @@
+{
+  "template_only": false,
+  "rule_id": "R024",
+  "rule_version": "3.0",
+  "source_quotes": [
+    "F04 标签位置与载体\n\n指定标准正视图中，练习标志的中心点须位于展示面上半区，正好在水平中线允许。非标准正视图不足以判定比例时判为 ambiguous。"
+  ],
+  "sop": {
+    "applicability": {
+      "text": "{'summary': 'scenario.is_practice_box'}",
+      "gate": [
+        {
+          "field": "scenario.is_practice_box",
+          "op": "eq",
+          "eq": true
+        }
+      ]
+    },
+    "facts_to_check": [
+      {
+        "seq": 1,
+        "op": "mark_upper_half",
+        "params": {},
+        "description": "`mark_upper_half`：标志位于上半区"
+      }
+    ],
+    "evidence_requirements": [
+      "结论需引用本单元材料与源页码；视觉结论需引用对应图片"
+    ],
+    "normalization": [
+      "['文本 NFKC + 去首尾空白；bbox 为归一化 xyxy']"
+    ],
+    "decision_order": [
+      "conflict",
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": [
+        "['全部检查通过']"
+      ],
+      "reject": [
+        "['任一检查明确不满足']"
+      ],
+      "ambiguous": [
+        "['检查无法确认，或材料冲突']"
+      ]
+    },
+    "clarifications": [
+      "正好在中线算满足；非标准正视图判 ambiguous。"
+    ]
+  },
+  "build_policy": {
+    "labeling_plan": {
+      "targets": [
+        "型号 完整字段行",
+        "材料编号 完整字段行"
+      ],
+      "rule": "只回传目标材料与页码；不可读时 value=null、status=unreadable，不推断遮挡内容。"
+    },
+    "model_and_tool_config": {
+      "ocr": "rapidocr（本地，确定性）",
+      "vlm": "可选，仅用于兜底语义；不参与结论标签的可复现路径",
+      "deterministic": true
+    },
+    "evaluation_plugins": [
+      "conclusion",
+      "evidence"
+    ],
+    "resource_budget": {
+      "cost_units": "unknown",
+      "note": "未知不得填 0；不参与评分"
+    },
+    "promotion_conditions": [
+      "候选在保护集无新增联合错误",
+      "repair 联合准确率不低于 baseline",
+      "repair/protected 四份对照均无 missing/invalid"
+    ],
+    "rollback_conditions": [
+      "任一保护集单元由正确变为错误",
+      "出现新的 execution_status=error 或 invalid 记录",
+      "活动指针指向的产物哈希与运行产物不一致"
+    ],
+    "atomic_capabilities": [
+      "mark_upper_half"
+    ],
+    "reuse_decisions": [
+      {
+        "capability": "mark_upper_half",
+        "shared_with": [],
+        "why": "同一算子在不同规则间复用；只通过 checks.params 区分语义，不复制代码。"
+      }
+    ],
+    "data_requirements": {
+      "task_fields": [
+        "rule_id",
+        "rule_version",
+        "review_date",
+        "metadata",
+        "materials"
+      ],
+      "metadata_paths": [
+        "scenario.is_practice_box"
+      ],
+      "material_roles": [
+        "package_photos",
+        "document"
+      ],
+      "required_facts": [
+        "`mark_upper_half`：标志位于上半区"
+      ]
+    },
+    "quality_gates": {
+      "label_and_applicability": "对照组每组全部成员正确",
+      "contrast_groups": "R024@3.0 至少 1 组（tests/contrast）",
+      "invalid_records": 0,
+      "missing_records": 0
+    }
+  },
+  "artifact": {
+    "version": "local-v1",
+    "source_hash": "a5b299f771f9c19a0e5b76ab7ef0327b315bab2e03c1342278ddf860b4b207fe",
+    "dependencies": [
+      "mark_upper_half"
+    ]
+  }
+}

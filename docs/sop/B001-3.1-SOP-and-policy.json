@@ -191,7 +191,8 @@
       {
         "capability": "carrier",
         "shared_with": [
-          "B001@3.0"
+          "B001@3.0",
+          "R022@3.0"
         ],
         "why": "同一算子在不同规则间复用；只通过 checks.params 区分语义，不复制代码。"
       },
