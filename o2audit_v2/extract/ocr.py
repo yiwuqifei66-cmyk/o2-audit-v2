@@ -19,6 +19,9 @@
 
 from __future__ import annotations
 
+import os
+from pathlib import Path
+
 import numpy as np
 
 #: 低于该置信度视为“不可读”，交由上层按 unreadable 处理，不靠阈值硬猜内容。
@@ -28,24 +31,69 @@ _ENGINE = None
 _ENGINE_ERROR: str | None = None
 
 
+def _discover_models_dir() -> Path | None:
+    env_dir = os.environ.get("O2_MODELS_DIR", "").strip()
+    candidates = [
+        Path(env_dir) if env_dir else None,
+        Path(__file__).resolve().parents[2] / "runtime" / "models",
+        Path(__file__).resolve().parents[3] / "shein-o2-audit" / "runtime" / "models",
+    ]
+    for cand in candidates:
+        if cand is not None and cand.is_dir():
+            return cand.resolve()
+    return None
+
+
 def _get_engine():
-    """惰性构造并缓存 RapidOCR 引擎；失败只记录一次原因。"""
+    """惰性构造并缓存 RapidOCR 引擎（兼容 rapidocr v3 与 rapidocr_onnxruntime）；失败只记录一次原因。"""
     global _ENGINE, _ENGINE_ERROR
     if _ENGINE is not None:
         return _ENGINE
     if _ENGINE_ERROR is not None:
         return None
     try:
-        from rapidocr_onnxruntime import RapidOCR  # noqa: PLC0415
-    except Exception as exc:  # noqa: BLE001
-        _ENGINE_ERROR = f"rapidocr_onnxruntime 未安装：{exc}"
-        return None
+        from rapidocr import RapidOCR  # noqa: PLC0415
+
+        params: dict = {
+            "Global.use_cls": False,
+            "EngineConfig.onnxruntime.intra_op_num_threads": 2,
+            "EngineConfig.onnxruntime.inter_op_num_threads": 1,
+        }
+        models_dir = _discover_models_dir()
+        if models_dir is not None:
+            params["Global.model_root_dir"] = str(models_dir)
+            det = models_dir / "PP-OCRv6_det_small.onnx"
+            rec = models_dir / "PP-OCRv6_rec_small.onnx"
+            if det.is_file():
+                params["Det.model_path"] = str(det)
+            if rec.is_file():
+                params["Rec.model_path"] = str(rec)
+        _ENGINE = RapidOCR(params=params)
+        return _ENGINE
+    except Exception:
+        pass
     try:
-        _ENGINE = RapidOCR()
+        from rapidocr_onnxruntime import RapidOCR as LegacyRapidOCR  # noqa: PLC0415
+
+        _ENGINE = LegacyRapidOCR()
     except Exception as exc:  # noqa: BLE001
         _ENGINE_ERROR = f"RapidOCR 初始化失败：{exc}"
         return None
     return _ENGINE
+
+
+def _run_engine(engine, image: np.ndarray) -> list:
+    """兼容新版 RapidOCROutput 对象与旧版 (raw_result, elapse) 元组。"""
+    out = engine(image)
+    if out is None:
+        return []
+    if hasattr(out, "txts") and hasattr(out, "boxes") and hasattr(out, "scores"):
+        if out.txts is None:
+            return []
+        return list(zip(out.boxes, out.txts, out.scores))
+    if isinstance(out, tuple) and len(out) >= 1:
+        return out[0] or []
+    return list(out) if isinstance(out, list) else []
 
 
 def _normalize_box(points: list[list[float]], height: int, width: int) -> list[float]:
@@ -121,7 +169,7 @@ def extract_ocr_lines(image: np.ndarray, *, retry_ocr: bool = False) -> list[dic
         return []
 
     try:
-        raw_result, _ = engine(image)
+        raw_result = _run_engine(engine, image)
     except Exception:  # noqa: BLE001 - 引擎运行时失败同样降级，不炸整单
         return []
 
@@ -135,7 +183,7 @@ def extract_ocr_lines(image: np.ndarray, *, retry_ocr: bool = False) -> list[dic
 
     try:
         enhanced = _preprocess_for_retry(image)
-        raw_retry, _ = engine(enhanced)
+        raw_retry = _run_engine(engine, enhanced)
         retry_rows = _to_rows(raw_retry, height, width)
     except Exception:  # noqa: BLE001
         return rows

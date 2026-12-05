@@ -81,26 +81,27 @@ def _overlap(a: list[float], b: list[float]) -> float:
     w = max(0.0, min(a[2], b[2]) - max(a[0], b[0]))
     h = max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
     inter = w * h
-    area_b = max(0.0, b[2] - b[0]) * max(0.0, b[3] - b[1])
-    return inter / area_b if area_b > 0 else 0.0
+    area_a = max(0.0, a[2] - a[0]) * max(0.0, a[3] - a[1])
+    return inter / area_a if area_a > 0 else 0.0
 
 
 def _assign_lines_to_panels(lines: list[dict], panels: list[dict]) -> None:
-    """把每条 OCR 行归属到包含它的面板（同页字段必须同 panel_id）。"""
+    """把每条 OCR 行归属到包含它的最内层面板（同页字段必须同 panel_id）。"""
     for line in lines:
         line.setdefault("panel_id", None)
         box = line.get("bbox")
         if not box:
             continue
-        best = None
-        best_overlap = 0.0
+        candidates = []
         for panel in panels:
-            ratio = _overlap(box, panel["bbox"])
-            if ratio > best_overlap:
-                best_overlap = ratio
-                best = panel
-        if best is not None and best_overlap >= 0.5:
-            line["panel_id"] = best["panel_id"]
+            pbox = panel["bbox"]
+            ratio = _overlap(box, pbox)
+            if ratio >= 0.5:
+                p_area = max(0.0, pbox[2] - pbox[0]) * max(0.0, pbox[3] - pbox[1])
+                candidates.append((-ratio, p_area, panel))
+        if candidates:
+            candidates.sort(key=lambda item: (item[0], item[1]))
+            line["panel_id"] = candidates[0][2]["panel_id"]
 
 
 def _mark_voided(panels: list[dict], lines: list[dict]) -> None:

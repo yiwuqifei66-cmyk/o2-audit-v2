@@ -173,7 +173,7 @@ def _assign_carrier(cv2, image: np.ndarray, panel: dict) -> None:
     )
     connected = None
     if lines is not None:
-        for line in lines[:, 0]:
+        for line in np.asarray(lines).reshape(-1, 4):
             x1, y1, x2, y2 = [float(v) for v in line]
             seg = [x1 / width, y1 / height, x2 / width, y2 / height]
             # 连接线一端落在面板附近、另一端落在主体附近

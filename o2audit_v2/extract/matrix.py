@@ -36,7 +36,7 @@ def _detect_grid_lines(cv2, gray: np.ndarray) -> tuple[list[int], list[int]]:
         return [], []
     horizontal: list[int] = []
     vertical: list[int] = []
-    for line in lines[:, 0]:
+    for line in np.asarray(lines).reshape(-1, 4):
         x1, y1, x2, y2 = [int(v) for v in line]
         if abs(y1 - y2) <= 5:
             horizontal.append((y1 + y2) // 2)
@@ -79,7 +79,7 @@ def _has_diagonal_stripes(cv2, region: np.ndarray) -> bool:
     lines = cv2.HoughLinesP(edges, 1, np.pi / 4, threshold=30, minLineLength=int(min(region.shape) * 0.3), maxLineGap=6)
     if lines is None:
         return False
-    diag = [l for l in lines[:, 0] if abs(abs(l[0] - l[2]) - abs(l[1] - l[3])) < max(region.shape) * 0.35]
+    diag = [l for l in np.asarray(lines).reshape(-1, 4) if abs(abs(l[0] - l[2]) - abs(l[1] - l[3])) < max(region.shape) * 0.35]
     return len(diag) >= 3
 
 
