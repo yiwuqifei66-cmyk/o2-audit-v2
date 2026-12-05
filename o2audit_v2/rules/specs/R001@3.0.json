@@ -1,0 +1,72 @@
+{
+  "rule_id": "R001",
+  "rule_version": "3.0",
+  "family": "F01",
+  "title": "外包装主面实拍",
+  "change_note": "首版；由 A 代写骨架，待 B 的抽取实现到位后按实际字段联调。",
+  "voided_policy": "exclude",
+  "parameters": {},
+  "operator_dependencies": [
+    "face_bounds"
+  ],
+  "source_quotes": [
+    {
+      "text": "F01 实拍证据完整性\n\n所有有外包装的商品，须提交一张可见包装主面四个边界的实拍图。未提交主视图，或明确裁去任一边界，判为 reject；遮挡导致不能确认边界时判为 ambiguous。",
+      "section": "进阶规则60条.md R001"
+    }
+  ],
+  "applicability_gate": {
+    "all": [
+      {
+        "field": "scenario.has_outer_package",
+        "op": "eq",
+        "eq": true
+      }
+    ]
+  },
+  "conflict_checks": [],
+  "checks": [
+    {
+      "name": "face_bounds",
+      "op": "face_bounds",
+      "params": {}
+    }
+  ],
+  "clarifications": [
+    "主面四边界是否'完整可见'依赖 faces[].complete；若 B 只给 bbox 不给 complete，这里会返回 ambiguous（FACE_BOUNDARY_UNKNOWN），这是刻意的保守处理。"
+  ],
+  "sop": {
+    "applicability": {
+      "summary": "scenario.has_outer_package"
+    },
+    "facts_to_check": [
+      "`face_bounds`：外包装主面实拍"
+    ],
+    "evidence_requirements": [
+      "结论需引用本单元材料与源页码；视觉结论需引用对应图片"
+    ],
+    "normalization": [
+      "文本 NFKC + 去首尾空白；bbox 为归一化 xyxy"
+    ],
+    "decision_order": [
+      "conflict",
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": [
+        "全部检查通过"
+      ],
+      "reject": [
+        "任一检查明确不满足"
+      ],
+      "ambiguous": [
+        "检查无法确认，或材料冲突"
+      ]
+    },
+    "clarifications": [
+      "主面四边界是否'完整可见'依赖 faces[].complete；若 B 只给 bbox 不给 complete，这里会返回 ambiguous（FACE_BOUNDARY_UNKNOWN），这是刻意的保守处理。"
+    ]
+  }
+}

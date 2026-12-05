@@ -1,0 +1,68 @@
+{
+  "rule_id": "R019",
+  "rule_version": "3.0",
+  "family": "F04",
+  "title": "标签位于正面",
+  "change_note": "首版；由 A 代写骨架，待 B 的抽取实现到位后按实际字段联调。",
+  "voided_policy": "exclude",
+  "parameters": {},
+  "operator_dependencies": [
+    "label_on_face"
+  ],
+  "source_quotes": [
+    {
+      "text": "F04 标签位置与载体\n\n主型号标签应位于任务指定的包装正面；仅在背面或侧面出现不满足要求。正面视图未提交按证据不足处理。",
+      "section": "进阶规则60条.md R019"
+    }
+  ],
+  "applicability_gate": {
+    "all": []
+  },
+  "conflict_checks": [],
+  "checks": [
+    {
+      "name": "label_on_face",
+      "op": "label_on_face",
+      "params": {
+        "field": "型号"
+      }
+    }
+  ],
+  "clarifications": [
+    "没有正面视图时判 ambiguous（证据不足），不是 reject。"
+  ],
+  "sop": {
+    "applicability": {
+      "summary": "无前置条件"
+    },
+    "facts_to_check": [
+      "`label_on_face`：标签位于正面"
+    ],
+    "evidence_requirements": [
+      "结论需引用本单元材料与源页码；视觉结论需引用对应图片"
+    ],
+    "normalization": [
+      "文本 NFKC + 去首尾空白；bbox 为归一化 xyxy"
+    ],
+    "decision_order": [
+      "conflict",
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": [
+        "全部检查通过"
+      ],
+      "reject": [
+        "任一检查明确不满足"
+      ],
+      "ambiguous": [
+        "检查无法确认，或材料冲突"
+      ]
+    },
+    "clarifications": [
+      "没有正面视图时判 ambiguous（证据不足），不是 reject。"
+    ]
+  }
+}

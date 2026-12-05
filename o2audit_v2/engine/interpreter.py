@@ -185,6 +185,7 @@ def _build_ctx(task: dict, page_facts_list: list[dict], frozen_rule: dict) -> di
         "packages": packages,
         "documents": documents,
         "texts": texts,
+        "pages": [p for p in (page_facts_list or []) if isinstance(p, dict)],
     }
 
 
@@ -286,4 +287,13 @@ def _fallback_evidence(evidence: list[dict], ctx: dict) -> list[dict]:
                 "fact": f"材料可见（{panel.get('kind')}）",
             }
         ]
+    for page in ctx.get("pages") or []:
+        if page.get("material_id"):
+            return [
+                {
+                    "material_id": page.get("material_id"),
+                    "page_index": page.get("page_index", 1),
+                    "fact": "该结论基于本页版面结构核对（图形/边界/页数，无可见字段行）",
+                }
+            ]
     return []

@@ -299,7 +299,8 @@ def chk_carrier(params: dict, ctx: dict) -> Res:
     if size is None:
         return Res(None, "SIZE_UNKNOWN", "申报信息缺少包装最长边尺寸，无法判定标签载体是否合规。", [])
     threshold_param = params.get("threshold_param", "small_package_threshold_mm")
-    threshold = (ctx.get("parameters") or {}).get(threshold_param)
+    override = params.get("threshold_mm")
+    threshold = override if override is not None else (ctx.get("parameters") or {}).get(threshold_param)
     if threshold is None:
         return Res(None, "PARAMETER_MISSING", f"规则参数缺少 {threshold_param}。", [])
     panel = _panel_of(ctx)

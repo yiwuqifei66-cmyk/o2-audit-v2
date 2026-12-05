@@ -1,0 +1,72 @@
+{
+  "rule_id": "R024",
+  "rule_version": "3.0",
+  "family": "F05",
+  "title": "标志位于上半区",
+  "change_note": "首版；由 A 代写骨架，待 B 的抽取实现到位后按实际字段联调。",
+  "voided_policy": "exclude",
+  "parameters": {},
+  "operator_dependencies": [
+    "mark_upper_half"
+  ],
+  "source_quotes": [
+    {
+      "text": "F04 标签位置与载体\n\n指定标准正视图中，练习标志的中心点须位于展示面上半区，正好在水平中线允许。非标准正视图不足以判定比例时判为 ambiguous。",
+      "section": "进阶规则60条.md R024"
+    }
+  ],
+  "applicability_gate": {
+    "all": [
+      {
+        "field": "scenario.is_practice_box",
+        "op": "eq",
+        "eq": true
+      }
+    ]
+  },
+  "conflict_checks": [],
+  "checks": [
+    {
+      "name": "mark_upper_half",
+      "op": "mark_upper_half",
+      "params": {}
+    }
+  ],
+  "clarifications": [
+    "正好在中线算满足；非标准正视图判 ambiguous。"
+  ],
+  "sop": {
+    "applicability": {
+      "summary": "scenario.is_practice_box"
+    },
+    "facts_to_check": [
+      "`mark_upper_half`：标志位于上半区"
+    ],
+    "evidence_requirements": [
+      "结论需引用本单元材料与源页码；视觉结论需引用对应图片"
+    ],
+    "normalization": [
+      "文本 NFKC + 去首尾空白；bbox 为归一化 xyxy"
+    ],
+    "decision_order": [
+      "conflict",
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": [
+        "全部检查通过"
+      ],
+      "reject": [
+        "任一检查明确不满足"
+      ],
+      "ambiguous": [
+        "检查无法确认，或材料冲突"
+      ]
+    },
+    "clarifications": [
+      "正好在中线算满足；非标准正视图判 ambiguous。"
+    ]
+  }
+}

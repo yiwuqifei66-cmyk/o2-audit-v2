@@ -1,0 +1,74 @@
+{
+  "rule_id": "R030",
+  "rule_version": "3.0",
+  "family": "F05",
+  "title": "标志与文字高度比",
+  "change_note": "首版；由 A 代写骨架，待 B 的抽取实现到位后按实际字段联调。",
+  "voided_policy": "exclude",
+  "parameters": {},
+  "operator_dependencies": [
+    "mark_vs_text_height"
+  ],
+  "source_quotes": [
+    {
+      "text": "F05 图形与视觉关系\n\n在指定标准正视图中，练习标志高度须不小于同组型号文字字符高度的 1.5 倍。恰好等于允许；透视或遮挡影响测量时判为 ambiguous。",
+      "section": "进阶规则60条.md R030"
+    }
+  ],
+  "applicability_gate": {
+    "all": [
+      {
+        "field": "scenario.is_practice_box",
+        "op": "eq",
+        "eq": true
+      }
+    ]
+  },
+  "conflict_checks": [],
+  "checks": [
+    {
+      "name": "mark_vs_text_height",
+      "op": "mark_vs_text_height",
+      "params": {
+        "ratio": 1.5
+      }
+    }
+  ],
+  "clarifications": [
+    "恰好 1.5 倍允许；透视或遮挡导致不可测时判 ambiguous。"
+  ],
+  "sop": {
+    "applicability": {
+      "summary": "scenario.is_practice_box"
+    },
+    "facts_to_check": [
+      "`mark_vs_text_height`：标志与文字高度比"
+    ],
+    "evidence_requirements": [
+      "结论需引用本单元材料与源页码；视觉结论需引用对应图片"
+    ],
+    "normalization": [
+      "文本 NFKC + 去首尾空白；bbox 为归一化 xyxy"
+    ],
+    "decision_order": [
+      "conflict",
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": [
+        "全部检查通过"
+      ],
+      "reject": [
+        "任一检查明确不满足"
+      ],
+      "ambiguous": [
+        "检查无法确认，或材料冲突"
+      ]
+    },
+    "clarifications": [
+      "恰好 1.5 倍允许；透视或遮挡导致不可测时判 ambiguous。"
+    ]
+  }
+}

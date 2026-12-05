@@ -1,0 +1,66 @@
+{
+  "rule_id": "R003",
+  "rule_version": "3.0",
+  "family": "F01",
+  "title": "证明文件页数完整",
+  "change_note": "首版；由 A 代写骨架，待 B 的抽取实现到位后按实际字段联调。",
+  "voided_policy": "exclude",
+  "parameters": {},
+  "operator_dependencies": [
+    "doc_page_count"
+  ],
+  "source_quotes": [
+    {
+      "text": "F01 实拍证据完整性\n\n任务给出证明文件总页数 N 时，须提交第 1 至 N 页且每页页码可核对。明确缺页或页码超范围判为 reject；页码不可读判为 ambiguous。",
+      "section": "进阶规则60条.md R003"
+    }
+  ],
+  "applicability_gate": {
+    "all": []
+  },
+  "conflict_checks": [],
+  "checks": [
+    {
+      "name": "doc_page_count",
+      "op": "doc_page_count",
+      "params": {}
+    }
+  ],
+  "clarifications": [
+    "页码可核对指图内印刷页码；页数以 expected_page_count 为准，不从文件名推断。"
+  ],
+  "sop": {
+    "applicability": {
+      "summary": "无前置条件"
+    },
+    "facts_to_check": [
+      "`doc_page_count`：证明文件页数完整"
+    ],
+    "evidence_requirements": [
+      "结论需引用本单元材料与源页码；视觉结论需引用对应图片"
+    ],
+    "normalization": [
+      "文本 NFKC + 去首尾空白；bbox 为归一化 xyxy"
+    ],
+    "decision_order": [
+      "conflict",
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": [
+        "全部检查通过"
+      ],
+      "reject": [
+        "任一检查明确不满足"
+      ],
+      "ambiguous": [
+        "检查无法确认，或材料冲突"
+      ]
+    },
+    "clarifications": [
+      "页码可核对指图内印刷页码；页数以 expected_page_count 为准，不从文件名推断。"
+    ]
+  }
+}

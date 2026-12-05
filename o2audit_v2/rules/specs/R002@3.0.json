@@ -1,0 +1,66 @@
+{
+  "rule_id": "R002",
+  "rule_version": "3.0",
+  "family": "F01",
+  "title": "检查面齐全",
+  "change_note": "首版；由 A 代写骨架，待 B 的抽取实现到位后按实际字段联调。",
+  "voided_policy": "exclude",
+  "parameters": {},
+  "operator_dependencies": [
+    "required_faces"
+  ],
+  "source_quotes": [
+    {
+      "text": "F01 实拍证据完整性\n\n任务申报 required_faces 中列出的每个包装检查面都须提交实拍图。明确少一面即判为 reject；同一张图可覆盖多个可辨认的检查面。",
+      "section": "进阶规则60条.md R002"
+    }
+  ],
+  "applicability_gate": {
+    "all": []
+  },
+  "conflict_checks": [],
+  "checks": [
+    {
+      "name": "required_faces",
+      "op": "required_faces",
+      "params": {}
+    }
+  ],
+  "clarifications": [
+    "required_faces 来自 metadata；缺失时按'适用条件未知'处理为 ambiguous，不默认成 [front]。"
+  ],
+  "sop": {
+    "applicability": {
+      "summary": "无前置条件"
+    },
+    "facts_to_check": [
+      "`required_faces`：检查面齐全"
+    ],
+    "evidence_requirements": [
+      "结论需引用本单元材料与源页码；视觉结论需引用对应图片"
+    ],
+    "normalization": [
+      "文本 NFKC + 去首尾空白；bbox 为归一化 xyxy"
+    ],
+    "decision_order": [
+      "conflict",
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": [
+        "全部检查通过"
+      ],
+      "reject": [
+        "任一检查明确不满足"
+      ],
+      "ambiguous": [
+        "检查无法确认，或材料冲突"
+      ]
+    },
+    "clarifications": [
+      "required_faces 来自 metadata；缺失时按'适用条件未知'处理为 ambiguous，不默认成 [front]。"
+    ]
+  }
+}

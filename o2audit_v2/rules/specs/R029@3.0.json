@@ -1,0 +1,72 @@
+{
+  "rule_id": "R029",
+  "rule_version": "3.0",
+  "family": "F05",
+  "title": "恰好三个星标",
+  "change_note": "首版；由 A 代写骨架，待 B 的抽取实现到位后按实际字段联调。",
+  "voided_policy": "keep",
+  "parameters": {},
+  "operator_dependencies": [
+    "three_stars"
+  ],
+  "source_quotes": [
+    {
+      "text": "F05 图形与视觉关系\n\n包装正面须恰好出现三个未作废的实心星形标志。两枚或四枚均不符合；主面未完整展示时不能认定数量满足。",
+      "section": "进阶规则60条.md R029"
+    }
+  ],
+  "applicability_gate": {
+    "all": [
+      {
+        "field": "scenario.is_practice_box",
+        "op": "eq",
+        "eq": true
+      }
+    ]
+  },
+  "conflict_checks": [],
+  "checks": [
+    {
+      "name": "three_stars",
+      "op": "three_stars",
+      "params": {}
+    }
+  ],
+  "clarifications": [
+    "只数正面且未作废的实心星形；正面未完整展示时判 ambiguous。"
+  ],
+  "sop": {
+    "applicability": {
+      "summary": "scenario.is_practice_box"
+    },
+    "facts_to_check": [
+      "`three_stars`：恰好三个星标"
+    ],
+    "evidence_requirements": [
+      "结论需引用本单元材料与源页码；视觉结论需引用对应图片"
+    ],
+    "normalization": [
+      "文本 NFKC + 去首尾空白；bbox 为归一化 xyxy"
+    ],
+    "decision_order": [
+      "conflict",
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": [
+        "全部检查通过"
+      ],
+      "reject": [
+        "任一检查明确不满足"
+      ],
+      "ambiguous": [
+        "检查无法确认，或材料冲突"
+      ]
+    },
+    "clarifications": [
+      "只数正面且未作废的实心星形；正面未完整展示时判 ambiguous。"
+    ]
+  }
+}

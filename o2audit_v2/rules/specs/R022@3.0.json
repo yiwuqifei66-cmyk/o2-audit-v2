@@ -1,0 +1,69 @@
+{
+  "rule_id": "R022",
+  "rule_version": "3.0",
+  "family": "F04",
+  "title": "小包装的编号位置",
+  "change_note": "首版；由 A 代写骨架，待 B 的抽取实现到位后按实际字段联调。",
+  "voided_policy": "exclude",
+  "parameters": {},
+  "operator_dependencies": [
+    "carrier"
+  ],
+  "source_quotes": [
+    {
+      "text": "F04 标签位置与载体\n\npackage_longest_edge_mm 小于 80 时，材料编号可位于固定附签；大于或等于 80 时须在外包装。尺寸缺失判为 ambiguous，不从照片估计。",
+      "section": "进阶规则60条.md R022"
+    }
+  ],
+  "applicability_gate": {
+    "all": []
+  },
+  "conflict_checks": [],
+  "checks": [
+    {
+      "name": "carrier",
+      "op": "carrier",
+      "params": {
+        "field": "材料编号",
+        "threshold_mm": 80
+      }
+    }
+  ],
+  "clarifications": [
+    "阈值 80mm 只来自本条原文；与 B001 的 100/80 是不同规则，不得互相顶替。"
+  ],
+  "sop": {
+    "applicability": {
+      "summary": "无前置条件"
+    },
+    "facts_to_check": [
+      "`carrier`：小包装的编号位置"
+    ],
+    "evidence_requirements": [
+      "结论需引用本单元材料与源页码；视觉结论需引用对应图片"
+    ],
+    "normalization": [
+      "文本 NFKC + 去首尾空白；bbox 为归一化 xyxy"
+    ],
+    "decision_order": [
+      "conflict",
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": [
+        "全部检查通过"
+      ],
+      "reject": [
+        "任一检查明确不满足"
+      ],
+      "ambiguous": [
+        "检查无法确认，或材料冲突"
+      ]
+    },
+    "clarifications": [
+      "阈值 80mm 只来自本条原文；与 B001 的 100/80 是不同规则，不得互相顶替。"
+    ]
+  }
+}

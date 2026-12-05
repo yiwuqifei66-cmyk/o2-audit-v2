@@ -1,0 +1,72 @@
+{
+  "rule_id": "R004",
+  "rule_version": "3.0",
+  "family": "F01",
+  "title": "附签连接关系",
+  "change_note": "首版；由 A 代写骨架，待 B 的抽取实现到位后按实际字段联调。",
+  "voided_policy": "exclude",
+  "parameters": {},
+  "operator_dependencies": [
+    "tag_connection"
+  ],
+  "source_quotes": [
+    {
+      "text": "F01 实拍证据完整性\n\n使用附签承载审核字段时，至少一张图须同时显示附签、连接件和相连的商品或包装。只提交脱离载体的附签照片判为 reject。",
+      "section": "进阶规则60条.md R004"
+    }
+  ],
+  "applicability_gate": {
+    "all": [
+      {
+        "field": "scenario.uses_tag",
+        "op": "eq",
+        "eq": true
+      }
+    ]
+  },
+  "conflict_checks": [],
+  "checks": [
+    {
+      "name": "tag_connection",
+      "op": "tag_connection",
+      "params": {}
+    }
+  ],
+  "clarifications": [
+    "connection_visible 为 null 时判 ambiguous——'看不出来'不等于'没连接'。"
+  ],
+  "sop": {
+    "applicability": {
+      "summary": "scenario.uses_tag"
+    },
+    "facts_to_check": [
+      "`tag_connection`：附签连接关系"
+    ],
+    "evidence_requirements": [
+      "结论需引用本单元材料与源页码；视觉结论需引用对应图片"
+    ],
+    "normalization": [
+      "文本 NFKC + 去首尾空白；bbox 为归一化 xyxy"
+    ],
+    "decision_order": [
+      "conflict",
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": [
+        "全部检查通过"
+      ],
+      "reject": [
+        "任一检查明确不满足"
+      ],
+      "ambiguous": [
+        "检查无法确认，或材料冲突"
+      ]
+    },
+    "clarifications": [
+      "connection_visible 为 null 时判 ambiguous——'看不出来'不等于'没连接'。"
+    ]
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "rule_id": "R020",
+  "rule_version": "3.0",
+  "family": "F04",
+  "title": "序列号位于本体",
+  "change_note": "首版；由 A 代写骨架，待 B 的抽取实现到位后按实际字段联调。",
+  "voided_policy": "exclude",
+  "parameters": {},
+  "operator_dependencies": [
+    "serial_on_product"
+  ],
+  "source_quotes": [
+    {
+      "text": "F04 标签位置与载体\n\n序列号应直接标记或固定在商品本体上。仅出现在外包装或可自由取下的说明纸上不满足要求。",
+      "section": "进阶规则60条.md R020"
+    }
+  ],
+  "applicability_gate": {
+    "all": []
+  },
+  "conflict_checks": [],
+  "checks": [
+    {
+      "name": "serial_on_product",
+      "op": "serial_on_product",
+      "params": {
+        "field": "序列号"
+      }
+    }
+  ],
+  "clarifications": [
+    "本体判定依赖页面 face_id=product 或 panel.kind=mark_group；B 若不产这两者会落到 ambiguous。"
+  ],
+  "sop": {
+    "applicability": {
+      "summary": "无前置条件"
+    },
+    "facts_to_check": [
+      "`serial_on_product`：序列号位于本体"
+    ],
+    "evidence_requirements": [
+      "结论需引用本单元材料与源页码；视觉结论需引用对应图片"
+    ],
+    "normalization": [
+      "文本 NFKC + 去首尾空白；bbox 为归一化 xyxy"
+    ],
+    "decision_order": [
+      "conflict",
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": [
+        "全部检查通过"
+      ],
+      "reject": [
+        "任一检查明确不满足"
+      ],
+      "ambiguous": [
+        "检查无法确认，或材料冲突"
+      ]
+    },
+    "clarifications": [
+      "本体判定依赖页面 face_id=product 或 panel.kind=mark_group；B 若不产这两者会落到 ambiguous。"
+    ]
+  }
+}

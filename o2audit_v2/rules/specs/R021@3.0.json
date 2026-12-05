@@ -1,0 +1,71 @@
+{
+  "rule_id": "R021",
+  "rule_version": "3.0",
+  "family": "F04",
+  "title": "同标签承载两字段",
+  "change_note": "首版；由 A 代写骨架，待 B 的抽取实现到位后按实际字段联调。",
+  "voided_policy": "exclude",
+  "parameters": {},
+  "operator_dependencies": [
+    "same_label"
+  ],
+  "source_quotes": [
+    {
+      "text": "F04 标签位置与载体\n\n“型号”和“材料编号”须位于同一张具有可辨认边界的标签中。分散在两张标签上，即使同框也不满足要求。",
+      "section": "进阶规则60条.md R021"
+    }
+  ],
+  "applicability_gate": {
+    "all": []
+  },
+  "conflict_checks": [],
+  "checks": [
+    {
+      "name": "same_label",
+      "op": "same_label",
+      "params": {
+        "fields": [
+          "型号",
+          "材料编号"
+        ]
+      }
+    }
+  ],
+  "clarifications": [
+    "分属两张标签即使同框也不满足；标签边界不完整判 ambiguous。"
+  ],
+  "sop": {
+    "applicability": {
+      "summary": "无前置条件"
+    },
+    "facts_to_check": [
+      "`same_label`：同标签承载两字段"
+    ],
+    "evidence_requirements": [
+      "结论需引用本单元材料与源页码；视觉结论需引用对应图片"
+    ],
+    "normalization": [
+      "文本 NFKC + 去首尾空白；bbox 为归一化 xyxy"
+    ],
+    "decision_order": [
+      "conflict",
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": [
+        "全部检查通过"
+      ],
+      "reject": [
+        "任一检查明确不满足"
+      ],
+      "ambiguous": [
+        "检查无法确认，或材料冲突"
+      ]
+    },
+    "clarifications": [
+      "分属两张标签即使同框也不满足；标签边界不完整判 ambiguous。"
+    ]
+  }
+}

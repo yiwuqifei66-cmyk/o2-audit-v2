@@ -1,0 +1,72 @@
+{
+  "rule_id": "R027",
+  "rule_version": "3.0",
+  "family": "F05",
+  "title": "圆标在方标左侧",
+  "change_note": "首版；由 A 代写骨架，待 B 的抽取实现到位后按实际字段联调。",
+  "voided_policy": "exclude",
+  "parameters": {},
+  "operator_dependencies": [
+    "circle_left_of_square"
+  ],
+  "source_quotes": [
+    {
+      "text": "F05 图形与视觉关系\n\n指定包装正视图中须同时有圆标和方标，且圆标中心位于方标中心左侧。上下排列但横坐标相同不符合。",
+      "section": "进阶规则60条.md R027"
+    }
+  ],
+  "applicability_gate": {
+    "all": [
+      {
+        "field": "scenario.is_practice_box",
+        "op": "eq",
+        "eq": true
+      }
+    ]
+  },
+  "conflict_checks": [],
+  "checks": [
+    {
+      "name": "circle_left_of_square",
+      "op": "circle_left_of_square",
+      "params": {}
+    }
+  ],
+  "clarifications": [
+    "比较的是中心横坐标；上下排列但横坐标相同不满足。"
+  ],
+  "sop": {
+    "applicability": {
+      "summary": "scenario.is_practice_box"
+    },
+    "facts_to_check": [
+      "`circle_left_of_square`：圆标在方标左侧"
+    ],
+    "evidence_requirements": [
+      "结论需引用本单元材料与源页码；视觉结论需引用对应图片"
+    ],
+    "normalization": [
+      "文本 NFKC + 去首尾空白；bbox 为归一化 xyxy"
+    ],
+    "decision_order": [
+      "conflict",
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": [
+        "全部检查通过"
+      ],
+      "reject": [
+        "任一检查明确不满足"
+      ],
+      "ambiguous": [
+        "检查无法确认，或材料冲突"
+      ]
+    },
+    "clarifications": [
+      "比较的是中心横坐标；上下排列但横坐标相同不满足。"
+    ]
+  }
+}

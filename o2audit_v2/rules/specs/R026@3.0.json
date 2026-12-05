@@ -1,0 +1,72 @@
+{
+  "rule_id": "R026",
+  "rule_version": "3.0",
+  "family": "F05",
+  "title": "三角点标",
+  "change_note": "首版；由 A 代写骨架，待 B 的抽取实现到位后按实际字段联调。",
+  "voided_policy": "exclude",
+  "parameters": {},
+  "operator_dependencies": [
+    "triangle_dot"
+  ],
+  "source_quotes": [
+    {
+      "text": "F05 图形与视觉关系\n\n“三角点标”由闭合三角形边框与框内一个实心点组成。缺少任一元素、点在框外或有多个点不符合。",
+      "section": "进阶规则60条.md R026"
+    }
+  ],
+  "applicability_gate": {
+    "all": [
+      {
+        "field": "scenario.is_practice_box",
+        "op": "eq",
+        "eq": true
+      }
+    ]
+  },
+  "conflict_checks": [],
+  "checks": [
+    {
+      "name": "triangle_dot",
+      "op": "triangle_dot",
+      "params": {}
+    }
+  ],
+  "clarifications": [
+    "点必须落在三角边框内；多个点同样不满足。"
+  ],
+  "sop": {
+    "applicability": {
+      "summary": "scenario.is_practice_box"
+    },
+    "facts_to_check": [
+      "`triangle_dot`：三角点标"
+    ],
+    "evidence_requirements": [
+      "结论需引用本单元材料与源页码；视觉结论需引用对应图片"
+    ],
+    "normalization": [
+      "文本 NFKC + 去首尾空白；bbox 为归一化 xyxy"
+    ],
+    "decision_order": [
+      "conflict",
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": [
+        "全部检查通过"
+      ],
+      "reject": [
+        "任一检查明确不满足"
+      ],
+      "ambiguous": [
+        "检查无法确认，或材料冲突"
+      ]
+    },
+    "clarifications": [
+      "点必须落在三角边框内；多个点同样不满足。"
+    ]
+  }
+}
