@@ -205,3 +205,46 @@ decision = evaluate_unit(task, page_facts_list, frozen)             # infer 阶�
 | B+C | 对 `contracts/facts.schema.json` v1 有没有必须改的字段 | 本周内，之后冻结 |
 
 有异议直接在这份文档上批注回传，我按批注改 schema 与 mock，改完重跑 202 个测试作为“契约仍可用”的证据。
+
+---
+
+## 5. 公开集反向验证（2026-12-05，开发期专用）
+
+工具：`scripts/validate_public.py`。做法：把 `03_公开开发集/references/audit_gold.jsonl` 的
+`visible_facts` 按契约转成 facts（`page_index`、`face_id`、`source_type` 取自任务 metadata，
+面板一律按“一张图一块标签、carrier=printed”处理），再走 `compile_rule` → `evaluate_unit`，
+与公开标签逐条比对。**只在开发期跑，不进入 build/infer/annotate 路径。**
+
+### 结果
+
+```
+unit total=64  exact=44  mismatch=20  skipped=12
+B001@3.0 10/10   B001@3.1 9/10   R010 4/4   R014 4/4   R035 4/4
+R041 4/4         R048 4/4        R050 2/8   R060 3/4
+R005 0/4（无 spec）  R021 0/4（无 spec）  R026 0/4（无 spec）
+```
+
+### 三类不一致，性质完全不同
+
+| 类别 | 单元数 | 原因 | 结论 |
+|---|---|---|---|
+| 无 spec | 12 | R005/R021/R026 属 B 的 F01/F04/F05，A 未写 | 预期内；B 写这 18 条时按本文件 B2—B4 的字段即可 |
+| 缺几何事实 | 7 | B001@3.1 的附签例（`uacad3509`）、R060 的附签例（`uec9d90d13`）、R050 的 6 例（矩阵 hex） | gold 的 `visible_facts` 只有文字+框，**不含 carrier / grid / 遮挡**；转换默认 `printed`、无 grid，故判不出 |
+| 逻辑不一致 | **0** | — | 44 条 spec 在“事实齐全”的单元上全部复现公开标签 |
+
+### 对 B 的三条硬要求（比 B2—B4 更具体）
+
+1. **`carrier` 必须由抽取产出，不能猜**：B001@3.1 的 `uacad3509` 只有把 `carrier.type` 判成 `tag`、
+   `connection_visible=true`，才会判 reject（“90mm 附签，3.1 要求外包装”）。缺这一项，B001 与 R060
+   至少 2 个公开单元必错，隐藏集同型题会成片错。
+2. **`grid` 必须是行列结构**：R050 的 8 个公开单元里有 6 个只能靠矩阵判；`visible_facts` 里只有
+   “单元格文字/斜纹”这类描述，没有行列身份，所以转换时 `grid=None` → 全部落到 ambiguous。
+   B 的 `extract/matrix.py` 要输出的正是 `{row_ids, col_ids, cells[{row_id, col_id, state, bbox}]}`。
+3. **`lines` 与 `fields` 都要保留**：R035（4/4）、R031/R036 依赖整行原文；R041（4/4）只靠
+   “标称重量：750 g” 这种字段行 + `face_id` 就够。两条链路都在，规则才有冗余。
+
+### 附带修掉的一个真实缺陷
+
+编译器原先只认正文里的 `Nmm`，而 B001 官方正文写的是“**100 毫米**”，于是 B001 两个版本在
+`compile_rule` 直接失败（`参数 small_package_threshold_mm=100 未在规则正文中以 “100mm” 出现`）。
+已把 `_MM_RE` 放宽为 `([0-9.]+)\s*(?:mm|毫米)`。这条如果不跑反验，要到 C 接通 build 才会炸。

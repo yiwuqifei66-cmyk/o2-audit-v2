@@ -142,7 +142,8 @@ def _check_spec_structure(spec: dict, where: str) -> None:
         )
 
 
-_MM_RE = re.compile(r"([0-9]+(?:\.[0-9]+)?)\s*mm")
+# 正文里阈值的写法在不同规则里不一致（“100mm”“100 mm”“100 毫米”），都要认。
+_MM_RE = re.compile(r"([0-9]+(?:\.[0-9]+)?)\s*(?:mm|毫米)")
 
 
 def _verify_thresholds(parameters: dict, rule_text: str, where: str) -> None:
