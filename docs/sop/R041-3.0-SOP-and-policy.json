@@ -1,0 +1,133 @@
+{
+  "template_only": false,
+  "rule_id": "R041",
+  "rule_version": "3.0",
+  "source_quotes": [
+    "包装正面与背面标称重量换算为 g 后，相差不得超过较大值的 1%。两个值均须大于零，恰好 1% 允许。"
+  ],
+  "sop": {
+    "applicability": {
+      "text": "对所有含包装材料的审核单元适用。",
+      "gate": []
+    },
+    "facts_to_check": [
+      {
+        "seq": 1,
+        "op": "two_face_weights",
+        "params": {
+          "field": "标称重量",
+          "faces": [
+            "front",
+            "back"
+          ],
+          "ratio": "0.01"
+        },
+        "description": "正面标称重量"
+      },
+      {
+        "seq": 2,
+        "op": null,
+        "params": {},
+        "description": "背面标称重量（含单位）"
+      }
+    ],
+    "evidence_requirements": [
+      "分别引用正面与背面两张包装图"
+    ],
+    "normalization": [
+      "g/kg 按 1000 倍换算成 g；差值阈值用较大值×1% 计算，恰好 1% 判为满足。"
+    ],
+    "decision_order": [
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": [
+        "两值均>0，且 |差| ≤ 较大值×1%。"
+      ],
+      "reject": [
+        "任一值非正、差值超过较大值的 1%、单位不在 g/kg。"
+      ],
+      "ambiguous": [
+        "任一面的标称重量不可读，或缺一面视图。"
+      ]
+    },
+    "clarifications": [
+      "必须按 face_id 取正面/背面，不能按材料数组顺序取第一张和第二张。"
+    ]
+  },
+  "build_policy": {
+    "labeling_plan": {
+      "targets": [
+        "型号 完整字段行",
+        "材料编号 完整字段行"
+      ],
+      "rule": "只回传目标材料与页码；不可读时 value=null、status=unreadable，不推断遮挡内容。"
+    },
+    "model_and_tool_config": {
+      "ocr": "rapidocr（本地，确定性）",
+      "vlm": "可选，仅用于兜底语义；不参与结论标签的可复现路径",
+      "deterministic": true
+    },
+    "evaluation_plugins": [
+      "conclusion",
+      "evidence"
+    ],
+    "resource_budget": {
+      "cost_units": "unknown",
+      "note": "未知不得填 0；不参与评分"
+    },
+    "promotion_conditions": [
+      "候选在保护集无新增联合错误",
+      "repair 联合准确率不低于 baseline",
+      "repair/protected 四份对照均无 missing/invalid"
+    ],
+    "rollback_conditions": [
+      "任一保护集单元由正确变为错误",
+      "出现新的 execution_status=error 或 invalid 记录",
+      "活动指针指向的产物哈希与运行产物不一致"
+    ],
+    "atomic_capabilities": [
+      "two_face_weights"
+    ],
+    "reuse_decisions": [
+      {
+        "capability": "two_face_weights",
+        "shared_with": [],
+        "why": "同一算子在不同规则间复用；只通过 checks.params 区分语义，不复制代码。"
+      }
+    ],
+    "data_requirements": {
+      "task_fields": [
+        "rule_id",
+        "rule_version",
+        "review_date",
+        "metadata",
+        "materials"
+      ],
+      "metadata_paths": [],
+      "material_roles": [
+        "package_photos",
+        "document"
+      ],
+      "required_facts": [
+        "正面标称重量",
+        "背面标称重量（含单位）"
+      ]
+    },
+    "quality_gates": {
+      "label_and_applicability": "对照组每组全部成员正确",
+      "contrast_groups": "R041@3.0 至少 1 组（tests/contrast）",
+      "invalid_records": 0,
+      "missing_records": 0
+    }
+  },
+  "artifact": {
+    "version": "local-v1",
+    "source_hash": "98358641eb78714be2dac7543f6dd2a653f523f38bd4c1cd0bbeb853acfe97d3",
+    "dependencies": [
+      "two_face_weights"
+    ]
+  }
+}

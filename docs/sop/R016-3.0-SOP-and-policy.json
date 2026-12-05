@@ -1,0 +1,121 @@
+{
+  "template_only": false,
+  "rule_id": "R016",
+  "rule_version": "3.0",
+  "source_quotes": [
+    "包装“支持地址”须以 https:// 开头并具有非空主机名。只印二维码而无可见地址文字不满足本条；不要求联网访问。"
+  ],
+  "sop": {
+    "applicability": {
+      "text": "对所有含包装材料的审核单元适用。",
+      "gate": []
+    },
+    "facts_to_check": [
+      {
+        "seq": 1,
+        "op": "url_format",
+        "params": {
+          "field": "支持地址"
+        },
+        "description": "包装上“支持地址”的可见文字"
+      }
+    ],
+    "evidence_requirements": [
+      "引用地址行所在包装图"
+    ],
+    "normalization": [
+      "只去掉首尾空白，不补全协议、不把二维码解析成 URL。"
+    ],
+    "decision_order": [
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": [
+        "以 https:// 开头，且协议后存在非空主机名。"
+      ],
+      "reject": [
+        "非 https（如 http://、无协议）、主机名为空、只有二维码没有可见地址文字。"
+      ],
+      "ambiguous": [
+        "地址文字不可读。"
+      ]
+    },
+    "clarifications": [
+      "不要求联网可达；DNS 解析失败不改变结论。"
+    ]
+  },
+  "build_policy": {
+    "labeling_plan": {
+      "targets": [
+        "型号 完整字段行",
+        "材料编号 完整字段行"
+      ],
+      "rule": "只回传目标材料与页码；不可读时 value=null、status=unreadable，不推断遮挡内容。"
+    },
+    "model_and_tool_config": {
+      "ocr": "rapidocr（本地，确定性）",
+      "vlm": "可选，仅用于兜底语义；不参与结论标签的可复现路径",
+      "deterministic": true
+    },
+    "evaluation_plugins": [
+      "conclusion",
+      "evidence"
+    ],
+    "resource_budget": {
+      "cost_units": "unknown",
+      "note": "未知不得填 0；不参与评分"
+    },
+    "promotion_conditions": [
+      "候选在保护集无新增联合错误",
+      "repair 联合准确率不低于 baseline",
+      "repair/protected 四份对照均无 missing/invalid"
+    ],
+    "rollback_conditions": [
+      "任一保护集单元由正确变为错误",
+      "出现新的 execution_status=error 或 invalid 记录",
+      "活动指针指向的产物哈希与运行产物不一致"
+    ],
+    "atomic_capabilities": [
+      "url_format"
+    ],
+    "reuse_decisions": [
+      {
+        "capability": "url_format",
+        "shared_with": [],
+        "why": "同一算子在不同规则间复用；只通过 checks.params 区分语义，不复制代码。"
+      }
+    ],
+    "data_requirements": {
+      "task_fields": [
+        "rule_id",
+        "rule_version",
+        "review_date",
+        "metadata",
+        "materials"
+      ],
+      "metadata_paths": [],
+      "material_roles": [
+        "package_photos",
+        "document"
+      ],
+      "required_facts": [
+        "包装上“支持地址”的可见文字"
+      ]
+    },
+    "quality_gates": {
+      "label_and_applicability": "对照组每组全部成员正确",
+      "contrast_groups": "R016@3.0 至少 1 组（tests/contrast）",
+      "invalid_records": 0,
+      "missing_records": 0
+    }
+  },
+  "artifact": {
+    "version": "local-v1",
+    "source_hash": "219d5f17183af3301335021df6bc6d8ddc70d0d9dcdea7892f1572828c9906a9",
+    "dependencies": [
+      "url_format"
+    ]
+  }
+}

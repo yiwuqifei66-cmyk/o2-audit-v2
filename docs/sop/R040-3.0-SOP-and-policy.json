@@ -1,0 +1,121 @@
+{
+  "template_only": false,
+  "rule_id": "R040",
+  "rule_version": "3.0",
+  "source_quotes": [
+    "包装声明的三类练习填充物百分比须均在 0 至 100 之间，且合计恰好为 100%。不允许把缺失值当作零。"
+  ],
+  "sop": {
+    "applicability": {
+      "text": "对所有含包装材料的审核单元适用。",
+      "gate": []
+    },
+    "facts_to_check": [
+      {
+        "seq": 1,
+        "op": "percentages_sum",
+        "params": {
+          "field": "填充物",
+          "expected_sum": 100,
+          "expected_count": 3
+        },
+        "description": "包装上三类练习填充物的百分比"
+      }
+    ],
+    "evidence_requirements": [
+      "引用填充物比例行所在包装图"
+    ],
+    "normalization": [
+      "百分比按数值精确相加；缺失的一类不得视作 0%。"
+    ],
+    "decision_order": [
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": [
+        "恰好三项，每项在 0—100，合计恰好 100%。"
+      ],
+      "reject": [
+        "项数不等于 3（含只写两项）、任一项越界、合计不等于 100%。"
+      ],
+      "ambiguous": [
+        "比例不可读。"
+      ]
+    },
+    "clarifications": []
+  },
+  "build_policy": {
+    "labeling_plan": {
+      "targets": [
+        "型号 完整字段行",
+        "材料编号 完整字段行"
+      ],
+      "rule": "只回传目标材料与页码；不可读时 value=null、status=unreadable，不推断遮挡内容。"
+    },
+    "model_and_tool_config": {
+      "ocr": "rapidocr（本地，确定性）",
+      "vlm": "可选，仅用于兜底语义；不参与结论标签的可复现路径",
+      "deterministic": true
+    },
+    "evaluation_plugins": [
+      "conclusion",
+      "evidence"
+    ],
+    "resource_budget": {
+      "cost_units": "unknown",
+      "note": "未知不得填 0；不参与评分"
+    },
+    "promotion_conditions": [
+      "候选在保护集无新增联合错误",
+      "repair 联合准确率不低于 baseline",
+      "repair/protected 四份对照均无 missing/invalid"
+    ],
+    "rollback_conditions": [
+      "任一保护集单元由正确变为错误",
+      "出现新的 execution_status=error 或 invalid 记录",
+      "活动指针指向的产物哈希与运行产物不一致"
+    ],
+    "atomic_capabilities": [
+      "percentages_sum"
+    ],
+    "reuse_decisions": [
+      {
+        "capability": "percentages_sum",
+        "shared_with": [],
+        "why": "同一算子在不同规则间复用；只通过 checks.params 区分语义，不复制代码。"
+      }
+    ],
+    "data_requirements": {
+      "task_fields": [
+        "rule_id",
+        "rule_version",
+        "review_date",
+        "metadata",
+        "materials"
+      ],
+      "metadata_paths": [],
+      "material_roles": [
+        "package_photos",
+        "document"
+      ],
+      "required_facts": [
+        "包装上三类练习填充物的百分比"
+      ]
+    },
+    "quality_gates": {
+      "label_and_applicability": "对照组每组全部成员正确",
+      "contrast_groups": "R040@3.0 至少 1 组（tests/contrast）",
+      "invalid_records": 0,
+      "missing_records": 0
+    }
+  },
+  "artifact": {
+    "version": "local-v1",
+    "source_hash": "468a212da2094a027d22b3cfadc72afbf6a36ea2b2512ae3f9d2fd7dec8e43d8",
+    "dependencies": [
+      "percentages_sum"
+    ]
+  }
+}

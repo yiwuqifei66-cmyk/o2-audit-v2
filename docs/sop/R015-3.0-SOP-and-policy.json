@@ -1,0 +1,119 @@
+{
+  "template_only": false,
+  "rule_id": "R015",
+  "rule_version": "3.0",
+  "source_quotes": [
+    "“件数”字段须为不带小数点的正整数，后接“件”；0、负数、小数或仅写“一套”不满足要求。"
+  ],
+  "sop": {
+    "applicability": {
+      "text": "对所有含包装材料的审核单元适用。",
+      "gate": []
+    },
+    "facts_to_check": [
+      {
+        "seq": 1,
+        "op": "quantity_text",
+        "params": {
+          "field": "件数"
+        },
+        "description": "包装上的件数字段原文"
+      }
+    ],
+    "evidence_requirements": [
+      "引用件数行所在包装图"
+    ],
+    "normalization": [
+      "仅 NFKC 与首尾去空白；不把“一”等汉字数字折算成阿拉伯数字。"
+    ],
+    "decision_order": [
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": [
+        "正整数（无小数点、无前导零以外的修饰）后接“件”。"
+      ],
+      "reject": [
+        "0 件、负数、小数、只写“一套”或缺少“件”字。"
+      ],
+      "ambiguous": [
+        "件数字段不可读。"
+      ]
+    },
+    "clarifications": []
+  },
+  "build_policy": {
+    "labeling_plan": {
+      "targets": [
+        "型号 完整字段行",
+        "材料编号 完整字段行"
+      ],
+      "rule": "只回传目标材料与页码；不可读时 value=null、status=unreadable，不推断遮挡内容。"
+    },
+    "model_and_tool_config": {
+      "ocr": "rapidocr（本地，确定性）",
+      "vlm": "可选，仅用于兜底语义；不参与结论标签的可复现路径",
+      "deterministic": true
+    },
+    "evaluation_plugins": [
+      "conclusion",
+      "evidence"
+    ],
+    "resource_budget": {
+      "cost_units": "unknown",
+      "note": "未知不得填 0；不参与评分"
+    },
+    "promotion_conditions": [
+      "候选在保护集无新增联合错误",
+      "repair 联合准确率不低于 baseline",
+      "repair/protected 四份对照均无 missing/invalid"
+    ],
+    "rollback_conditions": [
+      "任一保护集单元由正确变为错误",
+      "出现新的 execution_status=error 或 invalid 记录",
+      "活动指针指向的产物哈希与运行产物不一致"
+    ],
+    "atomic_capabilities": [
+      "quantity_text"
+    ],
+    "reuse_decisions": [
+      {
+        "capability": "quantity_text",
+        "shared_with": [],
+        "why": "同一算子在不同规则间复用；只通过 checks.params 区分语义，不复制代码。"
+      }
+    ],
+    "data_requirements": {
+      "task_fields": [
+        "rule_id",
+        "rule_version",
+        "review_date",
+        "metadata",
+        "materials"
+      ],
+      "metadata_paths": [],
+      "material_roles": [
+        "package_photos",
+        "document"
+      ],
+      "required_facts": [
+        "包装上的件数字段原文"
+      ]
+    },
+    "quality_gates": {
+      "label_and_applicability": "对照组每组全部成员正确",
+      "contrast_groups": "R015@3.0 至少 1 组（tests/contrast）",
+      "invalid_records": 0,
+      "missing_records": 0
+    }
+  },
+  "artifact": {
+    "version": "local-v1",
+    "source_hash": "aaab1b4ae7e27bc27eaada302a8613ad051ab17de7ddaa779d972093755be340",
+    "dependencies": [
+      "quantity_text"
+    ]
+  }
+}

@@ -1,0 +1,129 @@
+{
+  "template_only": false,
+  "rule_id": "R037",
+  "rule_version": "3.0",
+  "source_quotes": [
+    "包装容量与 declared_capacity_ml 须一致，允许 1 L 等于 1000 mL 的换算，不允许其他单位或额外误差。"
+  ],
+  "sop": {
+    "applicability": {
+      "text": "对所有含包装材料的审核单元适用。",
+      "gate": []
+    },
+    "facts_to_check": [
+      {
+        "seq": 1,
+        "op": "capacity_match",
+        "params": {
+          "field": "容量",
+          "declared": "declared_capacity_ml"
+        },
+        "description": "包装容量原文（含单位）"
+      },
+      {
+        "seq": 2,
+        "op": null,
+        "params": {},
+        "description": "申报值 declared_capacity_ml"
+      }
+    ],
+    "evidence_requirements": [
+      "引用容量行所在包装图"
+    ],
+    "normalization": [
+      "仅允许 L↔mL 的 1000 倍换算；数值精确比较，无容差。"
+    ],
+    "decision_order": [
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": [
+        "换算成 mL 后与申报值精确相等。"
+      ],
+      "reject": [
+        "数值不等；使用 mL/L 以外的单位。"
+      ],
+      "ambiguous": [
+        "容量不可读，或申报值缺失。"
+      ]
+    },
+    "clarifications": [
+      "1 L 与 1000 mL 等价；1.5 L 对 1000 mL 属于不等，不按容差放过。"
+    ]
+  },
+  "build_policy": {
+    "labeling_plan": {
+      "targets": [
+        "型号 完整字段行",
+        "材料编号 完整字段行"
+      ],
+      "rule": "只回传目标材料与页码；不可读时 value=null、status=unreadable，不推断遮挡内容。"
+    },
+    "model_and_tool_config": {
+      "ocr": "rapidocr（本地，确定性）",
+      "vlm": "可选，仅用于兜底语义；不参与结论标签的可复现路径",
+      "deterministic": true
+    },
+    "evaluation_plugins": [
+      "conclusion",
+      "evidence"
+    ],
+    "resource_budget": {
+      "cost_units": "unknown",
+      "note": "未知不得填 0；不参与评分"
+    },
+    "promotion_conditions": [
+      "候选在保护集无新增联合错误",
+      "repair 联合准确率不低于 baseline",
+      "repair/protected 四份对照均无 missing/invalid"
+    ],
+    "rollback_conditions": [
+      "任一保护集单元由正确变为错误",
+      "出现新的 execution_status=error 或 invalid 记录",
+      "活动指针指向的产物哈希与运行产物不一致"
+    ],
+    "atomic_capabilities": [
+      "capacity_match"
+    ],
+    "reuse_decisions": [
+      {
+        "capability": "capacity_match",
+        "shared_with": [],
+        "why": "同一算子在不同规则间复用；只通过 checks.params 区分语义，不复制代码。"
+      }
+    ],
+    "data_requirements": {
+      "task_fields": [
+        "rule_id",
+        "rule_version",
+        "review_date",
+        "metadata",
+        "materials"
+      ],
+      "metadata_paths": [],
+      "material_roles": [
+        "package_photos",
+        "document"
+      ],
+      "required_facts": [
+        "包装容量原文（含单位）",
+        "申报值 declared_capacity_ml"
+      ]
+    },
+    "quality_gates": {
+      "label_and_applicability": "对照组每组全部成员正确",
+      "contrast_groups": "R037@3.0 至少 1 组（tests/contrast）",
+      "invalid_records": 0,
+      "missing_records": 0
+    }
+  },
+  "artifact": {
+    "version": "local-v1",
+    "source_hash": "19913fa1abe3248110ca8e042c745fae0f9b92357f415f7628bdb90b22e334ee",
+    "dependencies": [
+      "capacity_match"
+    ]
+  }
+}

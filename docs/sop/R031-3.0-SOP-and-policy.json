@@ -1,0 +1,125 @@
+{
+  "template_only": false,
+  "rule_id": "R031",
+  "rule_version": "3.0",
+  "source_quotes": [
+    "包装须完整出现“仅供练习使用”六个汉字，允许字符间换行，不允许缺字、同音替换或只写“练习用”。"
+  ],
+  "sop": {
+    "applicability": {
+      "text": "对所有提交包装实拍图的审核单元适用。",
+      "gate": []
+    },
+    "facts_to_check": [
+      {
+        "seq": 1,
+        "op": "text_required",
+        "params": {
+          "phrase": "仅供练习使用",
+          "partials": [
+            "练习用"
+          ]
+        },
+        "description": "包装上出现的文字（OCR 行或警示语字段）"
+      }
+    ],
+    "evidence_requirements": [
+      "引用出现该文案的包装图，并给出行/区域"
+    ],
+    "normalization": [
+      "中文文案按 NFKC 后去除空格、换行与标点再比对；英文按原文大小写精确比较。"
+    ],
+    "decision_order": [
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": [
+        "“仅供练习使用”六字完整出现（允许字符间换行）。"
+      ],
+      "reject": [
+        "只出现“练习用”等残缺写法，或明确未见该文案。"
+      ],
+      "ambiguous": [
+        "文案区域被遮挡/模糊，读不清。"
+      ]
+    },
+    "clarifications": []
+  },
+  "build_policy": {
+    "labeling_plan": {
+      "targets": [
+        "型号 完整字段行",
+        "材料编号 完整字段行"
+      ],
+      "rule": "只回传目标材料与页码；不可读时 value=null、status=unreadable，不推断遮挡内容。"
+    },
+    "model_and_tool_config": {
+      "ocr": "rapidocr（本地，确定性）",
+      "vlm": "可选，仅用于兜底语义；不参与结论标签的可复现路径",
+      "deterministic": true
+    },
+    "evaluation_plugins": [
+      "conclusion",
+      "evidence"
+    ],
+    "resource_budget": {
+      "cost_units": "unknown",
+      "note": "未知不得填 0；不参与评分"
+    },
+    "promotion_conditions": [
+      "候选在保护集无新增联合错误",
+      "repair 联合准确率不低于 baseline",
+      "repair/protected 四份对照均无 missing/invalid"
+    ],
+    "rollback_conditions": [
+      "任一保护集单元由正确变为错误",
+      "出现新的 execution_status=error 或 invalid 记录",
+      "活动指针指向的产物哈希与运行产物不一致"
+    ],
+    "atomic_capabilities": [
+      "text_required"
+    ],
+    "reuse_decisions": [
+      {
+        "capability": "text_required",
+        "shared_with": [
+          "R055@3.0",
+          "R056@3.0"
+        ],
+        "why": "同一算子在不同规则间复用；只通过 checks.params 区分语义，不复制代码。"
+      }
+    ],
+    "data_requirements": {
+      "task_fields": [
+        "rule_id",
+        "rule_version",
+        "review_date",
+        "metadata",
+        "materials"
+      ],
+      "metadata_paths": [],
+      "material_roles": [
+        "package_photos",
+        "document"
+      ],
+      "required_facts": [
+        "包装上出现的文字（OCR 行或警示语字段）"
+      ]
+    },
+    "quality_gates": {
+      "label_and_applicability": "对照组每组全部成员正确",
+      "contrast_groups": "R031@3.0 至少 1 组（tests/contrast）",
+      "invalid_records": 0,
+      "missing_records": 0
+    }
+  },
+  "artifact": {
+    "version": "local-v1",
+    "source_hash": "bdde9f5d8d67acdffdf6326176556694dc0085923ce5e04c3f447e16d46cdc1a",
+    "dependencies": [
+      "text_required"
+    ]
+  }
+}

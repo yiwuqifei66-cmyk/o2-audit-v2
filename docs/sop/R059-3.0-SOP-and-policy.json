@@ -1,0 +1,132 @@
+{
+  "template_only": false,
+  "rule_id": "R059",
+  "rule_version": "3.0",
+  "source_quotes": [
+    "本条要求所有练习盒都在正面展示空心圆；本条另规定蓝色练习盒正面不得出现空心圆。两项为同级要求，未指定例外或优先级。"
+  ],
+  "sop": {
+    "applicability": {
+      "text": "对 scenario.is_practice_box 为真的练习盒适用；非练习盒不适用。",
+      "gate": [
+        {
+          "field": "scenario.is_practice_box",
+          "op": "eq",
+          "eq": true
+        }
+      ]
+    },
+    "facts_to_check": [
+      {
+        "seq": 1,
+        "op": "practice_circle",
+        "params": {},
+        "description": "申报的 declared_color_version"
+      },
+      {
+        "seq": 2,
+        "op": null,
+        "params": {},
+        "description": "包装正面的空心圆标志"
+      }
+    ],
+    "evidence_requirements": [
+      "引用正面视图与标志所在区域"
+    ],
+    "normalization": [
+      "颜色以申报值为准；标志须为闭合空心圆且圆内无文字。"
+    ],
+    "decision_order": [
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": [
+        "非蓝色练习盒正面展示空心圆。"
+      ],
+      "reject": [
+        "非蓝色练习盒正面没有空心圆。"
+      ],
+      "ambiguous": [
+        "申报为蓝色（同级冲突无法同时满足）；标志不可识别。"
+      ]
+    },
+    "clarifications": []
+  },
+  "build_policy": {
+    "labeling_plan": {
+      "targets": [
+        "型号 完整字段行",
+        "材料编号 完整字段行"
+      ],
+      "rule": "只回传目标材料与页码；不可读时 value=null、status=unreadable，不推断遮挡内容。"
+    },
+    "model_and_tool_config": {
+      "ocr": "rapidocr（本地，确定性）",
+      "vlm": "可选，仅用于兜底语义；不参与结论标签的可复现路径",
+      "deterministic": true
+    },
+    "evaluation_plugins": [
+      "conclusion",
+      "evidence"
+    ],
+    "resource_budget": {
+      "cost_units": "unknown",
+      "note": "未知不得填 0；不参与评分"
+    },
+    "promotion_conditions": [
+      "候选在保护集无新增联合错误",
+      "repair 联合准确率不低于 baseline",
+      "repair/protected 四份对照均无 missing/invalid"
+    ],
+    "rollback_conditions": [
+      "任一保护集单元由正确变为错误",
+      "出现新的 execution_status=error 或 invalid 记录",
+      "活动指针指向的产物哈希与运行产物不一致"
+    ],
+    "atomic_capabilities": [
+      "practice_circle"
+    ],
+    "reuse_decisions": [
+      {
+        "capability": "practice_circle",
+        "shared_with": [],
+        "why": "同一算子在不同规则间复用；只通过 checks.params 区分语义，不复制代码。"
+      }
+    ],
+    "data_requirements": {
+      "task_fields": [
+        "rule_id",
+        "rule_version",
+        "review_date",
+        "metadata",
+        "materials"
+      ],
+      "metadata_paths": [
+        "scenario.is_practice_box"
+      ],
+      "material_roles": [
+        "package_photos",
+        "document"
+      ],
+      "required_facts": [
+        "申报的 declared_color_version",
+        "包装正面的空心圆标志"
+      ]
+    },
+    "quality_gates": {
+      "label_and_applicability": "对照组每组全部成员正确",
+      "contrast_groups": "R059@3.0 至少 1 组（tests/contrast）",
+      "invalid_records": 0,
+      "missing_records": 0
+    }
+  },
+  "artifact": {
+    "version": "local-v1",
+    "source_hash": "7ff90bc5f2236fe5e6a366aacba456a6d97464338a33423fd7abd99f5c40ec4c",
+    "dependencies": [
+      "practice_circle"
+    ]
+  }
+}

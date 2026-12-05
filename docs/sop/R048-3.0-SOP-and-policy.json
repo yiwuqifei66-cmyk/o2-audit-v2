@@ -1,0 +1,133 @@
+{
+  "template_only": false,
+  "rule_id": "R048",
+  "rule_version": "3.0",
+  "source_quotes": [
+    "任务提供撤回日期的证明文件，在审核基准日期早于撤回日时可继续按有效期判断；在撤回日当天及之后判为 reject。撤回日合法但早于签发日则判为 ambiguous。"
+  ],
+  "sop": {
+    "applicability": {
+      "text": "对任务提供撤回日期的审核单元适用；未提供撤回日期时本条不产生不满足项。",
+      "gate": []
+    },
+    "facts_to_check": [
+      {
+        "seq": 1,
+        "op": "doc_withdrawal",
+        "params": {
+          "issued_field": "签发日"
+        },
+        "description": "证明文件的撤回日期"
+      },
+      {
+        "seq": 2,
+        "op": null,
+        "params": {},
+        "description": "证明文件的签发日（如有）"
+      },
+      {
+        "seq": 3,
+        "op": null,
+        "params": {},
+        "description": "审核基准日期"
+      }
+    ],
+    "evidence_requirements": [
+      "引用证明文件图"
+    ],
+    "normalization": [
+      "日期按 YYYY-MM-DD；比较为日级，撤回日当天即不满足。"
+    ],
+    "decision_order": [
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": [
+        "审核日早于撤回日，或任务未提供撤回日期。"
+      ],
+      "reject": [
+        "审核日在撤回日当天及之后。"
+      ],
+      "ambiguous": [
+        "撤回日早于签发日，或审核基准日期非法。"
+      ]
+    },
+    "clarifications": []
+  },
+  "build_policy": {
+    "labeling_plan": {
+      "targets": [
+        "型号 完整字段行",
+        "材料编号 完整字段行"
+      ],
+      "rule": "只回传目标材料与页码；不可读时 value=null、status=unreadable，不推断遮挡内容。"
+    },
+    "model_and_tool_config": {
+      "ocr": "rapidocr（本地，确定性）",
+      "vlm": "可选，仅用于兜底语义；不参与结论标签的可复现路径",
+      "deterministic": true
+    },
+    "evaluation_plugins": [
+      "conclusion",
+      "evidence"
+    ],
+    "resource_budget": {
+      "cost_units": "unknown",
+      "note": "未知不得填 0；不参与评分"
+    },
+    "promotion_conditions": [
+      "候选在保护集无新增联合错误",
+      "repair 联合准确率不低于 baseline",
+      "repair/protected 四份对照均无 missing/invalid"
+    ],
+    "rollback_conditions": [
+      "任一保护集单元由正确变为错误",
+      "出现新的 execution_status=error 或 invalid 记录",
+      "活动指针指向的产物哈希与运行产物不一致"
+    ],
+    "atomic_capabilities": [
+      "doc_withdrawal"
+    ],
+    "reuse_decisions": [
+      {
+        "capability": "doc_withdrawal",
+        "shared_with": [],
+        "why": "同一算子在不同规则间复用；只通过 checks.params 区分语义，不复制代码。"
+      }
+    ],
+    "data_requirements": {
+      "task_fields": [
+        "rule_id",
+        "rule_version",
+        "review_date",
+        "metadata",
+        "materials"
+      ],
+      "metadata_paths": [],
+      "material_roles": [
+        "package_photos",
+        "document"
+      ],
+      "required_facts": [
+        "证明文件的撤回日期",
+        "证明文件的签发日（如有）",
+        "审核基准日期"
+      ]
+    },
+    "quality_gates": {
+      "label_and_applicability": "对照组每组全部成员正确",
+      "contrast_groups": "R048@3.0 至少 1 组（tests/contrast）",
+      "invalid_records": 0,
+      "missing_records": 0
+    }
+  },
+  "artifact": {
+    "version": "local-v1",
+    "source_hash": "e256d8ad10659ca1770f0c678fe2233f5a50a1bfe3e04690dd33f1b9573169cf",
+    "dependencies": [
+      "doc_withdrawal"
+    ]
+  }
+}

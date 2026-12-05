@@ -240,3 +240,140 @@ def compile_all(rule_sources: list[dict], global_config: dict) -> list[dict]:
     if errors:
         raise CompileError("规则编译失败：\n" + "\n".join(errors))
     return frozen
+
+
+# --------------------------------------------------------------------------- #
+# SOP 与建设 policy 导出（对应 ``02_协议与评分/SOP与建设policy空模板.json``）
+#
+# 评分项 B-SOP-01 要求"原文引用、结构化表达、运行依赖三者一致"；
+# 这里导出的文档与 build 用的 frozen rule 同源（同一个 ``rule_text_sha256``），
+# 所以评委可以拿文档里的哈希和产物清单直接对上。
+# --------------------------------------------------------------------------- #
+
+BUILD_POLICY_DEFAULTS = {
+    "labeling_plan": {
+        "targets": ["型号 完整字段行", "材料编号 完整字段行"],
+        "rule": "只回传目标材料与页码；不可读时 value=null、status=unreadable，不推断遮挡内容。",
+    },
+    "model_and_tool_config": {
+        "ocr": "rapidocr（本地，确定性）",
+        "vlm": "可选，仅用于兜底语义；不参与结论标签的可复现路径",
+        "deterministic": True,
+    },
+    "evaluation_plugins": ["conclusion", "evidence"],
+    "resource_budget": {"cost_units": "unknown", "note": "未知不得填 0；不参与评分"},
+    "promotion_conditions": [
+        "候选在保护集无新增联合错误",
+        "repair 联合准确率不低于 baseline",
+        "repair/protected 四份对照均无 missing/invalid",
+    ],
+    "rollback_conditions": [
+        "任一保护集单元由正确变为错误",
+        "出现新的 execution_status=error 或 invalid 记录",
+        "活动指针指向的产物哈希与运行产物不一致",
+    ],
+}
+
+
+def _op_owners() -> dict[str, list[str]]:
+    """扫描全部 spec，得到 ``算子 → 使用它的规则键``（用于复用说明）。"""
+    owners: dict[str, list[str]] = {}
+    for path in sorted(DEFAULT_SPECS_DIR.glob("*.json")):
+        try:
+            spec = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        key = f"{spec.get('rule_id')}@{spec.get('rule_version')}"
+        ops = set(spec.get("operator_dependencies") or [])
+        for check in list(spec.get("checks") or []) + list(spec.get("conflict_checks") or []):
+            if isinstance(check, dict) and check.get("op"):
+                ops.add(str(check["op"]))
+        for op in ops:
+            owners.setdefault(op, []).append(key)
+    return owners
+
+
+def export_sop_document(frozen_rule: dict, *, build_policy: dict | None = None) -> dict:
+    """把一条已编译规则渲染成官方 SOP/policy 模板结构。
+
+    ``sop`` 的七个键保留原文；``facts_to_check`` 同时给出"人读的描述"和
+    "机器执行的算子"，这样 B-SOP-01 的"结构化表达"与 build 里的 checks 是同一份数据。
+    """
+    sop = frozen_rule.get("sop") or {}
+    missing = [key for key in SOP_KEYS if key not in sop]
+    if missing:
+        raise CompileError(f"{frozen_rule.get('rule_id')} 的 sop 缺少键：{missing}")
+    spec = frozen_rule.get("spec") or {}
+    checks = list(spec.get("checks") or []) + list(spec.get("conflict_checks") or [])
+    descriptions = [str(item) for item in (sop.get("facts_to_check") or [])]
+    facts_to_check: list[dict] = []
+    for index, check in enumerate(checks):
+        facts_to_check.append(
+            {
+                "seq": index + 1,
+                "op": check.get("op"),
+                "params": dict(check.get("params") or {}),
+                "description": descriptions[index] if index < len(descriptions) else "",
+            }
+        )
+    if len(descriptions) > len(checks):
+        for extra in descriptions[len(checks):]:
+            facts_to_check.append({"seq": len(facts_to_check) + 1, "op": None,
+                                   "params": {}, "description": extra})
+
+    label_conditions = sop.get("label_conditions") or {}
+    owners = _op_owners()
+    ops = list(frozen_rule.get("operator_dependencies") or [])
+    rule_key = f"{frozen_rule['rule_id']}@{frozen_rule['rule_version']}"
+    policy = dict(BUILD_POLICY_DEFAULTS)
+    policy.update(build_policy or {})
+    policy["atomic_capabilities"] = ops
+    policy["reuse_decisions"] = [
+        {
+            "capability": op,
+            "shared_with": [key for key in owners.get(op, []) if key != rule_key],
+            "why": "同一算子在不同规则间复用；只通过 checks.params 区分语义，不复制代码。",
+        }
+        for op in ops
+    ]
+    gate = spec.get("applicability_gate") or {}
+    policy["data_requirements"] = {
+        "task_fields": ["rule_id", "rule_version", "review_date", "metadata", "materials"],
+        "metadata_paths": [str(cond.get("field")) for cond in gate.get("all", []) if cond.get("field")],
+        "material_roles": ["package_photos", "document"],
+        "required_facts": [item["description"] for item in facts_to_check if item["description"]],
+    }
+    policy["quality_gates"] = {
+        "label_and_applicability": "对照组每组全部成员正确",
+        "contrast_groups": f"{rule_key} 至少 1 组（tests/contrast）",
+        "invalid_records": 0,
+        "missing_records": 0,
+    }
+
+    return {
+        "template_only": False,
+        "rule_id": frozen_rule["rule_id"],
+        "rule_version": frozen_rule["rule_version"],
+        "source_quotes": [quote.get("text", "") for quote in frozen_rule.get("source_quotes") or []],
+        "sop": {
+            "applicability": {
+                "text": str(sop.get("applicability") or ""),
+                "gate": list(gate.get("all") or []),
+            },
+            "facts_to_check": facts_to_check,
+            "evidence_requirements": [str(item) for item in (sop.get("evidence_requirements") or [])],
+            "normalization": [str(sop.get("normalization") or "")],
+            "decision_order": [str(item) for item in (sop.get("decision_order") or [])],
+            "label_conditions": {
+                name: [str(label_conditions.get(name) or "")]
+                for name in ("pass", "reject", "ambiguous")
+            },
+            "clarifications": [str(item) for item in (sop.get("clarifications") or [])],
+        },
+        "build_policy": policy,
+        "artifact": {
+            "version": frozen_rule.get("artifact_version") or "",
+            "source_hash": frozen_rule.get("rule_text_sha256") or "",
+            "dependencies": ops,
+        },
+    }

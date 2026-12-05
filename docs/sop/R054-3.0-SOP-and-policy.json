@@ -1,0 +1,127 @@
+{
+  "template_only": false,
+  "rule_id": "R054",
+  "rule_version": "3.0",
+  "source_quotes": [
+    "两份均未作废且材料编号相同的证明文件，如果联系方名称不同，应判为 ambiguous 并指出冲突，不自行选择最新上传文件。"
+  ],
+  "sop": {
+    "applicability": {
+      "text": "对所有含证明文件的审核单元适用。",
+      "gate": []
+    },
+    "facts_to_check": [
+      {
+        "seq": 1,
+        "op": "contact_conflict",
+        "params": {
+          "contact_field": "联系方名称"
+        },
+        "description": "各份有效证明文件的材料编号"
+      },
+      {
+        "seq": 2,
+        "op": null,
+        "params": {},
+        "description": "各份有效证明文件的联系方名称"
+      }
+    ],
+    "evidence_requirements": [
+      "引用两份证明文件的编号行与联系方行"
+    ],
+    "normalization": [
+      "编号按 NFKC 去空白后比较；联系方名称按原文去首尾空白比较。"
+    ],
+    "decision_order": [
+      "conflict",
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": [
+        "没有同编号的多份有效文件，或同编号文件联系方一致。"
+      ],
+      "reject": [
+        "（本条不产生 reject：冲突按 ambiguous 处理）"
+      ],
+      "ambiguous": [
+        "同编号的多份有效证明文件联系方不同。"
+      ]
+    },
+    "clarifications": []
+  },
+  "build_policy": {
+    "labeling_plan": {
+      "targets": [
+        "型号 完整字段行",
+        "材料编号 完整字段行"
+      ],
+      "rule": "只回传目标材料与页码；不可读时 value=null、status=unreadable，不推断遮挡内容。"
+    },
+    "model_and_tool_config": {
+      "ocr": "rapidocr（本地，确定性）",
+      "vlm": "可选，仅用于兜底语义；不参与结论标签的可复现路径",
+      "deterministic": true
+    },
+    "evaluation_plugins": [
+      "conclusion",
+      "evidence"
+    ],
+    "resource_budget": {
+      "cost_units": "unknown",
+      "note": "未知不得填 0；不参与评分"
+    },
+    "promotion_conditions": [
+      "候选在保护集无新增联合错误",
+      "repair 联合准确率不低于 baseline",
+      "repair/protected 四份对照均无 missing/invalid"
+    ],
+    "rollback_conditions": [
+      "任一保护集单元由正确变为错误",
+      "出现新的 execution_status=error 或 invalid 记录",
+      "活动指针指向的产物哈希与运行产物不一致"
+    ],
+    "atomic_capabilities": [
+      "contact_conflict"
+    ],
+    "reuse_decisions": [
+      {
+        "capability": "contact_conflict",
+        "shared_with": [],
+        "why": "同一算子在不同规则间复用；只通过 checks.params 区分语义，不复制代码。"
+      }
+    ],
+    "data_requirements": {
+      "task_fields": [
+        "rule_id",
+        "rule_version",
+        "review_date",
+        "metadata",
+        "materials"
+      ],
+      "metadata_paths": [],
+      "material_roles": [
+        "package_photos",
+        "document"
+      ],
+      "required_facts": [
+        "各份有效证明文件的材料编号",
+        "各份有效证明文件的联系方名称"
+      ]
+    },
+    "quality_gates": {
+      "label_and_applicability": "对照组每组全部成员正确",
+      "contrast_groups": "R054@3.0 至少 1 组（tests/contrast）",
+      "invalid_records": 0,
+      "missing_records": 0
+    }
+  },
+  "artifact": {
+    "version": "local-v1",
+    "source_hash": "17696a7558c003a11aa80f911b9264fd3240fea6e8de5545a89c3381f3dd6814",
+    "dependencies": [
+      "contact_conflict"
+    ]
+  }
+}
