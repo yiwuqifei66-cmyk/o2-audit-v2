@@ -1,0 +1,56 @@
+{
+  "rule_id": "R031",
+  "rule_version": "3.0",
+  "family": "F06",
+  "title": "固定警示完整出现",
+  "change_note": "",
+  "voided_policy": "exclude",
+  "parameters": {},
+  "operator_dependencies": [
+    "text_required"
+  ],
+  "source_quotes": [
+    {
+      "text": "包装须完整出现“仅供练习使用”六个汉字，允许字符间换行，不允许缺字、同音替换或只写“练习用”。",
+      "section": "R031 正文"
+    }
+  ],
+  "applicability_gate": {
+    "all": []
+  },
+  "conflict_checks": [],
+  "checks": [
+    {
+      "name": "固定警示完整出现",
+      "op": "text_required",
+      "params": {
+        "phrase": "仅供练习使用",
+        "partials": [
+          "练习用"
+        ]
+      }
+    }
+  ],
+  "clarifications": [],
+  "sop": {
+    "applicability": "对所有提交包装实拍图的审核单元适用。",
+    "facts_to_check": [
+      "包装上出现的文字（OCR 行或警示语字段）"
+    ],
+    "evidence_requirements": [
+      "引用出现该文案的包装图，并给出行/区域"
+    ],
+    "normalization": "中文文案按 NFKC 后去除空格、换行与标点再比对；英文按原文大小写精确比较。",
+    "decision_order": [
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": "“仅供练习使用”六字完整出现（允许字符间换行）。",
+      "reject": "只出现“练习用”等残缺写法，或明确未见该文案。",
+      "ambiguous": "文案区域被遮挡/模糊，读不清。"
+    },
+    "clarifications": []
+  }
+}

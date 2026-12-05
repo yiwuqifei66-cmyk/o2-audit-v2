@@ -1,0 +1,57 @@
+{
+  "rule_id": "R050",
+  "rule_version": "3.0",
+  "family": "F09",
+  "title": "套装组件逐项对应",
+  "change_note": "",
+  "voided_policy": "exclude",
+  "parameters": {},
+  "operator_dependencies": [
+    "component_pairs"
+  ],
+  "source_quotes": [
+    {
+      "text": "证明文件组件表中的 component_id 与型号配对须和申报清单逐项一致。型号集合相同但对应到不同组件 ID 仍不符合。",
+      "section": "R050 正文"
+    }
+  ],
+  "applicability_gate": {
+    "all": []
+  },
+  "conflict_checks": [],
+  "checks": [
+    {
+      "name": "组件-型号配对",
+      "op": "component_pairs",
+      "params": {}
+    }
+  ],
+  "clarifications": [
+    "组件表按“行=component_id、列=型号、黑点=一条记录”的网格表达；必须使用格子的行列身份（row_id/col_id）逐项配对，不能按数组顺序 zip，也不能只比较型号集合。"
+  ],
+  "sop": {
+    "applicability": "对申报给出 declared_components 且含证明文件的审核单元适用。",
+    "facts_to_check": [
+      "申报的 declared_components（component_id→model）",
+      "证明文件的组件表（网格或明示列表）"
+    ],
+    "evidence_requirements": [
+      "引用组件表所在图，指出对应格子或行"
+    ],
+    "normalization": "型号按总则归一；网格斜纹格视为不可读，空白格视为无记录。",
+    "decision_order": [
+      "conflict",
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": "组件 ID 与型号的配对逐项一致。",
+      "reject": "组件集合不同，或型号集合相同但配对到不同组件 ID。",
+      "ambiguous": "申报缺少组件清单，或组件表存在不可读格。"
+    },
+    "clarifications": [
+      "本条只判配对关系，型号本身的合法性由 R007/R008 等规则负责。"
+    ]
+  }
+}

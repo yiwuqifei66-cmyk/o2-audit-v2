@@ -1,0 +1,63 @@
+{
+  "rule_id": "R041",
+  "rule_version": "3.0",
+  "family": "F07",
+  "title": "双面数值容差",
+  "change_note": "",
+  "voided_policy": "exclude",
+  "parameters": {},
+  "operator_dependencies": [
+    "two_face_weights"
+  ],
+  "source_quotes": [
+    {
+      "text": "包装正面与背面标称重量换算为 g 后，相差不得超过较大值的 1%。两个值均须大于零，恰好 1% 允许。",
+      "section": "R041 正文"
+    }
+  ],
+  "applicability_gate": {
+    "all": []
+  },
+  "conflict_checks": [],
+  "checks": [
+    {
+      "name": "双面标称重量",
+      "op": "two_face_weights",
+      "params": {
+        "field": "标称重量",
+        "faces": [
+          "front",
+          "back"
+        ],
+        "ratio": "0.01"
+      }
+    }
+  ],
+  "clarifications": [
+    "必须按 face_id 取正面/背面，不能按材料数组顺序取第一张和第二张。"
+  ],
+  "sop": {
+    "applicability": "对所有含包装材料的审核单元适用。",
+    "facts_to_check": [
+      "正面标称重量",
+      "背面标称重量（含单位）"
+    ],
+    "evidence_requirements": [
+      "分别引用正面与背面两张包装图"
+    ],
+    "normalization": "g/kg 按 1000 倍换算成 g；差值阈值用较大值×1% 计算，恰好 1% 判为满足。",
+    "decision_order": [
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": "两值均>0，且 |差| ≤ 较大值×1%。",
+      "reject": "任一值非正、差值超过较大值的 1%、单位不在 g/kg。",
+      "ambiguous": "任一面的标称重量不可读，或缺一面视图。"
+    },
+    "clarifications": [
+      "必须按 face_id 取正面/背面，不能按材料数组顺序取第一张和第二张。"
+    ]
+  }
+}

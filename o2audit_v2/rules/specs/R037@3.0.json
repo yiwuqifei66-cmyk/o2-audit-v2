@@ -1,0 +1,59 @@
+{
+  "rule_id": "R037",
+  "rule_version": "3.0",
+  "family": "F07",
+  "title": "容量单位换算一致",
+  "change_note": "",
+  "voided_policy": "exclude",
+  "parameters": {},
+  "operator_dependencies": [
+    "capacity_match"
+  ],
+  "source_quotes": [
+    {
+      "text": "包装容量与 declared_capacity_ml 须一致，允许 1 L 等于 1000 mL 的换算，不允许其他单位或额外误差。",
+      "section": "R037 正文"
+    }
+  ],
+  "applicability_gate": {
+    "all": []
+  },
+  "conflict_checks": [],
+  "checks": [
+    {
+      "name": "容量一致",
+      "op": "capacity_match",
+      "params": {
+        "field": "容量",
+        "declared": "declared_capacity_ml"
+      }
+    }
+  ],
+  "clarifications": [
+    "1 L 与 1000 mL 等价；1.5 L 对 1000 mL 属于不等，不按容差放过。"
+  ],
+  "sop": {
+    "applicability": "对所有含包装材料的审核单元适用。",
+    "facts_to_check": [
+      "包装容量原文（含单位）",
+      "申报值 declared_capacity_ml"
+    ],
+    "evidence_requirements": [
+      "引用容量行所在包装图"
+    ],
+    "normalization": "仅允许 L↔mL 的 1000 倍换算；数值精确比较，无容差。",
+    "decision_order": [
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": "换算成 mL 后与申报值精确相等。",
+      "reject": "数值不等；使用 mL/L 以外的单位。",
+      "ambiguous": "容量不可读，或申报值缺失。"
+    },
+    "clarifications": [
+      "1 L 与 1000 mL 等价；1.5 L 对 1000 mL 属于不等，不按容差放过。"
+    ]
+  }
+}

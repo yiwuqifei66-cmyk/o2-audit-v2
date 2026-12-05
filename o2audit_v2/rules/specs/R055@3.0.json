@@ -1,0 +1,67 @@
+{
+  "rule_id": "R055",
+  "rule_version": "3.0",
+  "family": "F10",
+  "title": "充电品类条件触发",
+  "change_note": "",
+  "voided_policy": "exclude",
+  "parameters": {},
+  "operator_dependencies": [
+    "text_required"
+  ],
+  "source_quotes": [
+    {
+      "text": "仅当 category 为“桌面灯”且 power_mode 为“可充电”时，包装须包含“充电前阅读说明”。其他明确类别或供电方式不适用（label=pass，applicability=not_applicable）。",
+      "section": "R055 正文"
+    }
+  ],
+  "applicability_gate": {
+    "all": [
+      {
+        "field": "category",
+        "op": "eq",
+        "eq": "桌面灯"
+      },
+      {
+        "field": "power_mode",
+        "op": "eq",
+        "eq": "可充电"
+      }
+    ]
+  },
+  "conflict_checks": [],
+  "checks": [
+    {
+      "name": "充电前阅读说明",
+      "op": "text_required",
+      "params": {
+        "phrase": "充电前阅读说明"
+      }
+    }
+  ],
+  "clarifications": [
+    "类别或供电方式为其他明确取值时不适用；两者缺失时按 unknown 处理，不从图像推测。"
+  ],
+  "sop": {
+    "applicability": "category 为“桌面灯”且 power_mode 为“可充电”时适用；其他明确值不适用。",
+    "facts_to_check": [
+      "申报的 category 与 power_mode",
+      "包装上的“充电前阅读说明”文案"
+    ],
+    "evidence_requirements": [
+      "引用包装上的该行文案所在图"
+    ],
+    "normalization": "文案按去空白后比对，允许字符间换行。",
+    "decision_order": [
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": "包装包含完整“充电前阅读说明”。",
+      "reject": "适用但包装没有该文案。",
+      "ambiguous": "类别或供电方式缺失；文案区域不可读。"
+    },
+    "clarifications": []
+  }
+}

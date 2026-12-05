@@ -1,0 +1,58 @@
+{
+  "rule_id": "R013",
+  "rule_version": "3.0",
+  "family": "F03",
+  "title": "练习材料编号格式",
+  "change_note": "",
+  "voided_policy": "exclude",
+  "parameters": {},
+  "operator_dependencies": [
+    "number_format"
+  ],
+  "source_quotes": [
+    {
+      "text": "包装“材料编号”须为大写 QLAB- 后接恰好 6 位数字，前导零保留。字段清晰但格式不符判为 reject。",
+      "section": "R013 正文"
+    }
+  ],
+  "applicability_gate": {
+    "all": []
+  },
+  "conflict_checks": [],
+  "checks": [
+    {
+      "name": "材料编号格式",
+      "op": "number_format",
+      "params": {
+        "field": "材料编号",
+        "pattern": "QLAB-[0-9]{6}"
+      }
+    }
+  ],
+  "clarifications": [
+    "B001 第 1 项也校验编号，但 B001 还要求与证明文件一致；本条只校验格式。"
+  ],
+  "sop": {
+    "applicability": "对所有含包装材料的审核单元适用，无额外前置条件。",
+    "facts_to_check": [
+      "包装标签上的材料编号原文"
+    ],
+    "evidence_requirements": [
+      "引用材料编号所在的那张包装图与行文本"
+    ],
+    "normalization": "材料编号仅做 NFKC 与首尾去空白，内部字符必须一致；前导零不得省略。",
+    "decision_order": [
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": "清晰可读且严格匹配 QLAB- 加 6 位十进制数字。",
+      "reject": "清晰可读但不匹配格式（位数不符、缺位、以字母代替数字、非大写前缀）。",
+      "ambiguous": "材料编号区域不可读，无法确认格式。"
+    },
+    "clarifications": [
+      "B001 第 1 项也校验编号，但 B001 还要求与证明文件一致；本条只校验格式。"
+    ]
+  }
+}

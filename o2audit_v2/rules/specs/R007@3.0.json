@@ -1,0 +1,54 @@
+{
+  "rule_id": "R007",
+  "rule_version": "3.0",
+  "family": "F02",
+  "title": "包装型号与申报匹配",
+  "change_note": "",
+  "voided_policy": "exclude",
+  "parameters": {},
+  "operator_dependencies": [
+    "model_matches"
+  ],
+  "source_quotes": [
+    {
+      "text": "包装中标为“型号”的字段须与 declared_model 按总则型号规则一致。完整型号区域内明确缺失或不一致判为 reject；读不清判为 ambiguous。",
+      "section": "R007 正文"
+    }
+  ],
+  "applicability_gate": {
+    "all": []
+  },
+  "conflict_checks": [],
+  "checks": [
+    {
+      "name": "包装型号与申报匹配",
+      "op": "model_matches",
+      "params": {
+        "field": "型号"
+      }
+    }
+  ],
+  "clarifications": [],
+  "sop": {
+    "applicability": "对所有提交包装实拍图的审核单元适用。",
+    "facts_to_check": [
+      "包装标签上的“型号”原文",
+      "申报的 declared_model"
+    ],
+    "evidence_requirements": [
+      "引用该字段所在包装图，并给出行/区域"
+    ],
+    "normalization": "型号按总则归一化（NFKC、去首尾空白、去半角空格与连字符、忽略大小写），O/0 与 I/1 保持区分。",
+    "decision_order": [
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": "型号按总则归一化后与 declared_model 相同。",
+      "reject": "型号区域完整可见但缺少“型号”字段，或型号与申报不一致。",
+      "ambiguous": "型号区域被遮挡/模糊，读不清。"
+    },
+    "clarifications": []
+  }
+}

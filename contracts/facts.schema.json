@@ -1,34 +1,437 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$comment": "[Owner: Role B] 第 1 周由 B 主导细化并经 A Review 后冻结。定义单页客观视觉事实 PageFacts。",
-  "title": "PageFacts Contract (Draft Skeleton)",
+  "$comment": "[Owner: Role B] 页面级客观事实契约。v1 由 A 先给出可用形状（含 items 定义）供 B 实现与 Review；字段只描述“看得见的事实”，不含任何规则结论。bbox 一律为整图归一化 [x1,y1,x2,y2]，0<=x1<x2<=1、0<=y1<y2<=1。",
+  "title": "PageFacts Contract v1",
   "type": "object",
+  "additionalProperties": false,
   "required": [
     "material_id",
     "page_index",
     "width",
     "height",
-    "lines",
-    "panels",
-    "occlusions"
+    "inferred_kind",
+    "panels"
   ],
   "properties": {
-    "material_id": { "type": "string" },
-    "page_index": { "type": "integer", "minimum": 1 },
-    "declared_role": { "type": "string" },
+    "material_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "page_index": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "declared_role": {
+      "type": "string",
+      "description": "任务 materials[].role 原样透传，仅表示预期用途"
+    },
     "inferred_kind": {
       "type": "string",
-      "enum": ["package", "document", "product", "tag", "instructions", "unknown"]
+      "enum": [
+        "package",
+        "document",
+        "product",
+        "tag",
+        "instructions",
+        "unknown"
+      ]
     },
-    "face_id": { "type": ["string", "null"] },
-    "width": { "type": "integer", "minimum": 1 },
-    "height": { "type": "integer", "minimum": 1 },
-    "lines": { "type": "array", "description": "TODO(Role B): 定义 OCR 行结构 {line_id, text, bbox, score, panel_id}" },
-    "panels": { "type": "array", "description": "TODO(Role B): 定义独立标签矩形边框及作废状态" },
-    "faces": { "type": "array", "description": "TODO(Role B): 定义外包装展示面边界框" },
-    "occlusions": { "type": "array", "description": "TODO(Role B): 定义遮挡块/色带/斜纹贴区域" },
-    "connections": { "type": "array", "description": "TODO(Role B): 定义附签与载体的连接线段框" },
-    "marks": { "type": "array", "description": "TODO(Role B): 定义圆/三角/方/星/颜色标志几何信息" },
-    "grid": { "type": ["object", "null"], "description": "TODO(Role B): 定义 R050 二维组件对应矩阵单元格结构" }
+    "face_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "source_type": {
+      "type": "string",
+      "enum": [
+        "photo",
+        "design",
+        "render",
+        "unknown"
+      ],
+      "description": "材料来源：实拍/设计稿/渲染稿/未知（R006 依赖）"
+    },
+    "is_standard_front_view": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "是否标准正视图；无法判断为 null（R024/R030 依赖）"
+    },
+    "width": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "height": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "line_id",
+          "text",
+          "bbox",
+          "status"
+        ],
+        "properties": {
+          "line_id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "bbox": {
+            "$ref": "#/$defs/bbox"
+          },
+          "score": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "panel_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "value",
+              "unreadable"
+            ]
+          }
+        }
+      }
+    },
+    "panels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "panel_id",
+          "kind",
+          "bbox",
+          "voided",
+          "region_complete",
+          "fields"
+        ],
+        "properties": {
+          "panel_id": {
+            "type": "string",
+            "description": "同页内唯一；跨页/跨材料不得复用"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "label",
+              "document",
+              "instructions",
+              "mark_group",
+              "other"
+            ]
+          },
+          "bbox": {
+            "$ref": "#/$defs/bbox"
+          },
+          "voided": {
+            "type": "boolean",
+            "description": "该块是否带有清晰“作废”标记；作用域仅限该块"
+          },
+          "region_complete": {
+            "type": "boolean",
+            "description": "该块在规定检查范围内是否完整可见"
+          },
+          "carrier": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "printed",
+                  "sticker",
+                  "tag",
+                  "unknown"
+                ]
+              },
+              "connection_visible": {
+                "type": [
+                  "boolean",
+                  "null"
+                ],
+                "description": "附签与载体之间的连接关系是否可见；非附签为 null"
+              }
+            }
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "status"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "字段名原文，如 型号/材料编号/覆盖型号/有效起始日"
+                },
+                "raw": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "整行原文，含字段名"
+                },
+                "value": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "字段值；status!=value 时必须为 null"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "value",
+                    "unreadable",
+                    "missing",
+                    "invalid"
+                  ]
+                },
+                "bbox": {
+                  "$ref": "#/$defs/bbox"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "faces": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "face_id",
+          "bbox",
+          "complete"
+        ],
+        "properties": {
+          "face_id": {
+            "type": "string",
+            "description": "front/back/side/top/bottom"
+          },
+          "bbox": {
+            "$ref": "#/$defs/bbox"
+          },
+          "complete": {
+            "type": "boolean",
+            "description": "该展示面四边界是否完整可见"
+          }
+        }
+      }
+    },
+    "occlusions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "occlusion_id",
+          "bbox",
+          "kind"
+        ],
+        "properties": {
+          "occlusion_id": {
+            "type": "string"
+          },
+          "bbox": {
+            "$ref": "#/$defs/bbox"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "stripe_sticker",
+              "tape",
+              "hand",
+              "other"
+            ]
+          },
+          "covers_field": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "被遮挡字段名；无法判定为 null"
+          }
+        }
+      }
+    },
+    "connections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "from_panel",
+          "to_kind",
+          "bbox"
+        ],
+        "properties": {
+          "from_panel": {
+            "type": "string"
+          },
+          "to_kind": {
+            "type": "string",
+            "enum": [
+              "package",
+              "product",
+              "component",
+              "unknown"
+            ]
+          },
+          "bbox": {
+            "$ref": "#/$defs/bbox"
+          }
+        }
+      }
+    },
+    "marks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "shape",
+          "bbox",
+          "count"
+        ],
+        "properties": {
+          "shape": {
+            "type": "string",
+            "enum": [
+              "circle",
+              "triangle",
+              "square",
+              "star",
+              "dot",
+              "other"
+            ]
+          },
+          "bbox": {
+            "$ref": "#/$defs/bbox"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "outline_only": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "空心/实心；无法判断为 null"
+          },
+          "inner_text": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "color": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "blue/yellow/red/black/unknown；黑白照片无法判定为 null"
+          }
+        }
+      }
+    },
+    "grid": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "row_ids",
+        "col_ids",
+        "cells"
+      ],
+      "properties": {
+        "row_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "col_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "cells": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "row_id",
+              "col_id",
+              "state",
+              "bbox"
+            ],
+            "properties": {
+              "row_id": {
+                "type": "string"
+              },
+              "col_id": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "present",
+                  "absent",
+                  "unreadable"
+                ]
+              },
+              "bbox": {
+                "$ref": "#/$defs/bbox"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "bbox": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+      },
+      "description": "归一化 [x1,y1,x2,y2]，要求 x1<x2 且 y1<y2"
+    }
   }
 }

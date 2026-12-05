@@ -1,0 +1,58 @@
+{
+  "rule_id": "R051",
+  "rule_version": "3.0",
+  "family": "F09",
+  "title": "批次号在允许区间内",
+  "change_note": "",
+  "voided_policy": "exclude",
+  "parameters": {},
+  "operator_dependencies": [
+    "batch_in_interval"
+  ],
+  "source_quotes": [
+    {
+      "text": "包装数字批次号须位于证明给出的数字闭区间内。批次号仅允许非负整数，前导零不影响本条数值比较。",
+      "section": "R051 正文"
+    }
+  ],
+  "applicability_gate": {
+    "all": []
+  },
+  "conflict_checks": [],
+  "checks": [
+    {
+      "name": "批次号区间",
+      "op": "batch_in_interval",
+      "params": {
+        "field": "批次号",
+        "range_field": "批次范围"
+      }
+    }
+  ],
+  "clarifications": [
+    "证明文件的区间既可写成“批次范围：100-200”，也可写成“起始批次/结束批次”两个字段，两者都支持。"
+  ],
+  "sop": {
+    "applicability": "对所有同时含包装与证明文件的审核单元适用。",
+    "facts_to_check": [
+      "包装上的批次号原文",
+      "证明文件给出的批次号区间"
+    ],
+    "evidence_requirements": [
+      "引用批次号行与区间行所在图"
+    ],
+    "normalization": "批次号去前导零后按整数比较；区间为闭区间。",
+    "decision_order": [
+      "conflict",
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": "批次号是非负整数且落在闭区间内。",
+      "reject": "批次号不是非负整数，或落在区间外。",
+      "ambiguous": "批次号不可读，或证明文件未给出可读区间。"
+    },
+    "clarifications": []
+  }
+}

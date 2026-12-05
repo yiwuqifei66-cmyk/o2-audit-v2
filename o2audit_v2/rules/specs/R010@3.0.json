@@ -1,0 +1,56 @@
+{
+  "rule_id": "R010",
+  "rule_version": "3.0",
+  "family": "F02",
+  "title": "主型号与兼容型号分离",
+  "change_note": "",
+  "voided_policy": "exclude",
+  "parameters": {},
+  "operator_dependencies": [
+    "model_primary"
+  ],
+  "source_quotes": [
+    {
+      "text": "包装同时列出主型号和兼容型号时，declared_model 必须与“主型号”字段匹配。只出现在“兼容型号”列表中不满足要求。",
+      "section": "R010 正文"
+    }
+  ],
+  "applicability_gate": {
+    "all": []
+  },
+  "conflict_checks": [],
+  "checks": [
+    {
+      "name": "主型号与兼容型号分离",
+      "op": "model_primary",
+      "params": {
+        "primary_field": "主型号",
+        "compat_field": "兼容型号"
+      }
+    }
+  ],
+  "clarifications": [],
+  "sop": {
+    "applicability": "对所有提交包装实拍图的审核单元适用。",
+    "facts_to_check": [
+      "包装上的“主型号”字段",
+      "包装上的“兼容型号”字段",
+      "申报的 declared_model"
+    ],
+    "evidence_requirements": [
+      "引用该字段所在包装图，并给出行/区域"
+    ],
+    "normalization": "型号按总则归一化（NFKC、去首尾空白、去半角空格与连字符、忽略大小写），O/0 与 I/1 保持区分。",
+    "decision_order": [
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": "declared_model 与“主型号”归一化后相同。",
+      "reject": "“主型号”与申报不一致，或包装只列“兼容型号”而申报型号仅出现在兼容列表。",
+      "ambiguous": "主型号区域模糊，或主型号/兼容型号字段均未出现。"
+    },
+    "clarifications": []
+  }
+}

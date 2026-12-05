@@ -1,0 +1,58 @@
+{
+  "rule_id": "R038",
+  "rule_version": "3.0",
+  "family": "F07",
+  "title": "净重不大于总重",
+  "change_note": "",
+  "voided_policy": "exclude",
+  "parameters": {},
+  "operator_dependencies": [
+    "weights_order"
+  ],
+  "source_quotes": [
+    {
+      "text": "包装同时给出的净重和总重须为正数，且净重不大于总重。仅允许 g 与 kg 按 1000 倍换算。",
+      "section": "R038 正文"
+    }
+  ],
+  "applicability_gate": {
+    "all": []
+  },
+  "conflict_checks": [],
+  "checks": [
+    {
+      "name": "净重与总重",
+      "op": "weights_order",
+      "params": {
+        "net": "净重",
+        "gross": "总重"
+      }
+    }
+  ],
+  "clarifications": [
+    "规则前提是“同时给出”；只出现一项时本条不产生约束（与 R017 明确要求两端不同）。"
+  ],
+  "sop": {
+    "applicability": "对所有含包装材料的审核单元适用。",
+    "facts_to_check": [
+      "包装上的净重与总重原文"
+    ],
+    "evidence_requirements": [
+      "引用重量行所在包装图"
+    ],
+    "normalization": "只允许 g/kg 的 1000 倍换算；数值精确比较。",
+    "decision_order": [
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": "两者均为正数且净重≤总重。",
+      "reject": "任一非正数、净重大于总重、使用 g/kg 以外单位。",
+      "ambiguous": "任一重量不可读。"
+    },
+    "clarifications": [
+      "规则前提是“同时给出”；只出现一项时本条不产生约束（与 R017 明确要求两端不同）。"
+    ]
+  }
+}

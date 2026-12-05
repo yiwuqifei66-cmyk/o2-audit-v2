@@ -1,0 +1,54 @@
+{
+  "rule_id": "R047",
+  "rule_version": "3.0",
+  "family": "F08",
+  "title": "文件版本与申报一致",
+  "change_note": "",
+  "voided_policy": "exclude",
+  "parameters": {},
+  "operator_dependencies": [
+    "doc_version"
+  ],
+  "source_quotes": [
+    {
+      "text": "证明文件“版本”须与 required_document_version 完全一致。版本高低不自动代表可替代，不允许用更新版本自行覆盖指定版本。",
+      "section": "R047 正文"
+    }
+  ],
+  "applicability_gate": {
+    "all": []
+  },
+  "conflict_checks": [],
+  "checks": [
+    {
+      "name": "证明文件版本",
+      "op": "doc_version",
+      "params": {
+        "field": "版本"
+      }
+    }
+  ],
+  "clarifications": [],
+  "sop": {
+    "applicability": "对所有含证明文件且申报给出 required_document_version 的审核单元适用。",
+    "facts_to_check": [
+      "证明文件的“版本”字段",
+      "申报的 required_document_version"
+    ],
+    "evidence_requirements": [
+      "引用版本字段行所在图"
+    ],
+    "normalization": "版本字符串去首尾空白后逐字比较，不按语义大小排序。",
+    "decision_order": [
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": "版本与 required_document_version 完全一致。",
+      "reject": "版本不同（包括更高的版本），或未标注版本。",
+      "ambiguous": "申报缺少 required_document_version，或版本不可读。"
+    },
+    "clarifications": []
+  }
+}

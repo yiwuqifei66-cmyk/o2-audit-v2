@@ -1,0 +1,55 @@
+{
+  "rule_id": "R040",
+  "rule_version": "3.0",
+  "family": "F07",
+  "title": "部件比例总和",
+  "change_note": "",
+  "voided_policy": "exclude",
+  "parameters": {},
+  "operator_dependencies": [
+    "percentages_sum"
+  ],
+  "source_quotes": [
+    {
+      "text": "包装声明的三类练习填充物百分比须均在 0 至 100 之间，且合计恰好为 100%。不允许把缺失值当作零。",
+      "section": "R040 正文"
+    }
+  ],
+  "applicability_gate": {
+    "all": []
+  },
+  "conflict_checks": [],
+  "checks": [
+    {
+      "name": "填充物比例合计",
+      "op": "percentages_sum",
+      "params": {
+        "field": "填充物",
+        "expected_sum": 100,
+        "expected_count": 3
+      }
+    }
+  ],
+  "clarifications": [],
+  "sop": {
+    "applicability": "对所有含包装材料的审核单元适用。",
+    "facts_to_check": [
+      "包装上三类练习填充物的百分比"
+    ],
+    "evidence_requirements": [
+      "引用填充物比例行所在包装图"
+    ],
+    "normalization": "百分比按数值精确相加；缺失的一类不得视作 0%。",
+    "decision_order": [
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": "恰好三项，每项在 0—100，合计恰好 100%。",
+      "reject": "项数不等于 3（含只写两项）、任一项越界、合计不等于 100%。",
+      "ambiguous": "比例不可读。"
+    },
+    "clarifications": []
+  }
+}

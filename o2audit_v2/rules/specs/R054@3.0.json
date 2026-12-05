@@ -1,0 +1,57 @@
+{
+  "rule_id": "R054",
+  "rule_version": "3.0",
+  "family": "F09",
+  "title": "共同编号不同主体冲突",
+  "change_note": "",
+  "voided_policy": "exclude",
+  "parameters": {},
+  "operator_dependencies": [
+    "contact_conflict"
+  ],
+  "source_quotes": [
+    {
+      "text": "两份均未作废且材料编号相同的证明文件，如果联系方名称不同，应判为 ambiguous 并指出冲突，不自行选择最新上传文件。",
+      "section": "R054 正文"
+    }
+  ],
+  "applicability_gate": {
+    "all": []
+  },
+  "conflict_checks": [
+    {
+      "name": "同号不同主体",
+      "op": "contact_conflict",
+      "params": {
+        "contact_field": "联系方名称"
+      }
+    }
+  ],
+  "checks": [],
+  "clarifications": [
+    "作废文件已由 voided_policy=exclude 排除在外，本条只看剩余有效文件；冲突一律 ambiguous，不允许按上传时间或版本择优。"
+  ],
+  "sop": {
+    "applicability": "对所有含证明文件的审核单元适用。",
+    "facts_to_check": [
+      "各份有效证明文件的材料编号",
+      "各份有效证明文件的联系方名称"
+    ],
+    "evidence_requirements": [
+      "引用两份证明文件的编号行与联系方行"
+    ],
+    "normalization": "编号按 NFKC 去空白后比较；联系方名称按原文去首尾空白比较。",
+    "decision_order": [
+      "conflict",
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": "没有同编号的多份有效文件，或同编号文件联系方一致。",
+      "reject": "（本条不产生 reject：冲突按 ambiguous 处理）",
+      "ambiguous": "同编号的多份有效证明文件联系方不同。"
+    },
+    "clarifications": []
+  }
+}

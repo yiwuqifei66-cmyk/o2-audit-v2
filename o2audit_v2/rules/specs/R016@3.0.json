@@ -1,0 +1,57 @@
+{
+  "rule_id": "R016",
+  "rule_version": "3.0",
+  "family": "F03",
+  "title": "支持地址协议格式",
+  "change_note": "",
+  "voided_policy": "exclude",
+  "parameters": {},
+  "operator_dependencies": [
+    "url_format"
+  ],
+  "source_quotes": [
+    {
+      "text": "包装“支持地址”须以 https:// 开头并具有非空主机名。只印二维码而无可见地址文字不满足本条；不要求联网访问。",
+      "section": "R016 正文"
+    }
+  ],
+  "applicability_gate": {
+    "all": []
+  },
+  "conflict_checks": [],
+  "checks": [
+    {
+      "name": "地址协议与主机名",
+      "op": "url_format",
+      "params": {
+        "field": "支持地址"
+      }
+    }
+  ],
+  "clarifications": [
+    "不要求联网可达；DNS 解析失败不改变结论。"
+  ],
+  "sop": {
+    "applicability": "对所有含包装材料的审核单元适用。",
+    "facts_to_check": [
+      "包装上“支持地址”的可见文字"
+    ],
+    "evidence_requirements": [
+      "引用地址行所在包装图"
+    ],
+    "normalization": "只去掉首尾空白，不补全协议、不把二维码解析成 URL。",
+    "decision_order": [
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": "以 https:// 开头，且协议后存在非空主机名。",
+      "reject": "非 https（如 http://、无协议）、主机名为空、只有二维码没有可见地址文字。",
+      "ambiguous": "地址文字不可读。"
+    },
+    "clarifications": [
+      "不要求联网可达；DNS 解析失败不改变结论。"
+    ]
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "rule_id": "R034",
+  "rule_version": "3.0",
+  "family": "F06",
+  "title": "例外场景说明",
+  "change_note": "",
+  "voided_policy": "exclude",
+  "parameters": {},
+  "operator_dependencies": [
+    "detach_pair"
+  ],
+  "source_quotes": [
+    {
+      "text": "申报可在收纳状态拆卸的商品，说明须同时给出“使用时不可拆卸”和“收纳时可拆卸”。缺失任一条件或将两条件互换不符合。",
+      "section": "R034 正文"
+    }
+  ],
+  "applicability_gate": {
+    "all": [
+      {
+        "field": "scenario.can_disassemble_in_storage",
+        "op": "eq",
+        "eq": true
+      }
+    ]
+  },
+  "conflict_checks": [],
+  "checks": [
+    {
+      "name": "例外场景说明",
+      "op": "detach_pair",
+      "params": {
+        "phrases": [
+          "使用时不可拆卸",
+          "收纳时可拆卸"
+        ]
+      }
+    }
+  ],
+  "clarifications": [
+    "若 metadata 未提供 scenario.can_disassemble_in_storage，则适用性未知、按 ambiguous 处理。"
+  ],
+  "sop": {
+    "applicability": "仅当申报该商品可在收纳状态拆卸（scenario.can_disassemble_in_storage 为真）时适用。",
+    "facts_to_check": [
+      "使用说明中的拆卸条件句子"
+    ],
+    "evidence_requirements": [
+      "引用出现该文案的包装图，并给出行/区域"
+    ],
+    "normalization": "中文文案按 NFKC 后去除空格、换行与标点再比对；英文按原文大小写精确比较。",
+    "decision_order": [
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": "两个条件句都出现且指向正确状态。",
+      "reject": "缺少任一条件，或两条件被互换。",
+      "ambiguous": "说明区域不可读。"
+    },
+    "clarifications": [
+      "若 metadata 未提供 scenario.can_disassemble_in_storage，则适用性未知、按 ambiguous 处理。"
+    ]
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "rule_id": "R011",
+  "rule_version": "3.0",
+  "family": "F02",
+  "title": "新旧型号映射核验",
+  "change_note": "",
+  "voided_policy": "exclude",
+  "parameters": {},
+  "operator_dependencies": [
+    "replacement"
+  ],
+  "source_quotes": [
+    {
+      "text": "若包装使用 old_model，证明文件须明确写出 old_model 到 declared_model 的一对一替代关系。只同时列出两个型号而无替代关系不满足要求。",
+      "section": "R011 正文"
+    }
+  ],
+  "applicability_gate": {
+    "all": []
+  },
+  "conflict_checks": [],
+  "checks": [
+    {
+      "name": "新旧型号映射核验",
+      "op": "replacement",
+      "params": {
+        "package_field": "型号",
+        "doc_field": "覆盖型号"
+      }
+    }
+  ],
+  "clarifications": [
+    "认定替代关系需同时满足：文本含 old_model、含 declared_model、且含“替代/→/->/改为”之一；仅并列两个型号不满足。"
+  ],
+  "sop": {
+    "applicability": "对所有提交包装实拍图的审核单元适用。",
+    "facts_to_check": [
+      "包装型号",
+      "证明文件里的“覆盖型号”/替代说明",
+      "申报的 old_model 与 declared_model"
+    ],
+    "evidence_requirements": [
+      "引用该字段所在包装图，并给出行/区域"
+    ],
+    "normalization": "型号按总则归一化（NFKC、去首尾空白、去半角空格与连字符、忽略大小写），O/0 与 I/1 保持区分。",
+    "decision_order": [
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": "包装未使用旧型号；或证明文件写明了 old_model 到 declared_model 的替代关系。",
+      "reject": "包装使用旧型号，但证明文件未同时写出两个型号，或只并列而没有替代关系。",
+      "ambiguous": "替代关系或型号区域不可读。"
+    },
+    "clarifications": [
+      "认定替代关系需同时满足：文本含 old_model、含 declared_model、且含“替代/→/->/改为”之一；仅并列两个型号不满足。"
+    ]
+  }
+}

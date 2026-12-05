@@ -1,0 +1,58 @@
+{
+  "rule_id": "R017",
+  "rule_version": "3.0",
+  "family": "F03",
+  "title": "日期区间有序",
+  "change_note": "",
+  "voided_policy": "exclude",
+  "parameters": {},
+  "operator_dependencies": [
+    "date_pair_order"
+  ],
+  "source_quotes": [
+    {
+      "text": "标签同时给出“启用日”和“截止日”时，两者须为合法日期且启用日不晚于截止日。只给出一端不满足要求。",
+      "section": "R017 正文"
+    }
+  ],
+  "applicability_gate": {
+    "all": []
+  },
+  "conflict_checks": [],
+  "checks": [
+    {
+      "name": "日期区间有序",
+      "op": "date_pair_order",
+      "params": {
+        "start_field": "启用日",
+        "end_field": "截止日"
+      }
+    }
+  ],
+  "clarifications": [
+    "与 B001 第 4 项不同：本条不比较审核基准日。"
+  ],
+  "sop": {
+    "applicability": "对所有含包装材料的审核单元适用。",
+    "facts_to_check": [
+      "标签上的启用日与截止日原文"
+    ],
+    "evidence_requirements": [
+      "引用两个日期所在包装图"
+    ],
+    "normalization": "日期按 YYYY-MM-DD 严格解析，必须是真实公历日期。",
+    "decision_order": [
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": "两端都存在、都合法，且启用日不晚于截止日（相等允许）。",
+      "reject": "只给一端；日期非法；启用日晚于截止日。",
+      "ambiguous": "任一日期不可读。"
+    },
+    "clarifications": [
+      "与 B001 第 4 项不同：本条不比较审核基准日。"
+    ]
+  }
+}

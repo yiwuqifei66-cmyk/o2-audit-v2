@@ -1,0 +1,66 @@
+{
+  "rule_id": "R018",
+  "rule_version": "3.0",
+  "family": "F03",
+  "title": "双语字段成对",
+  "change_note": "",
+  "voided_policy": "exclude",
+  "parameters": {},
+  "operator_dependencies": [
+    "bilingual_fields"
+  ],
+  "source_quotes": [
+    {
+      "text": "标为双语版的包装须同时提供“产品名称”和“Product Name”两个非空字段。只判断字段存在与非空，不要求两个名称逐字翻译一致。",
+      "section": "R018 正文"
+    }
+  ],
+  "applicability_gate": {
+    "all": [
+      {
+        "field": "language_mode",
+        "op": "eq",
+        "eq": "双语"
+      }
+    ]
+  },
+  "conflict_checks": [],
+  "checks": [
+    {
+      "name": "双语字段成对",
+      "op": "bilingual_fields",
+      "params": {
+        "fields": [
+          "产品名称",
+          "Product Name"
+        ]
+      }
+    }
+  ],
+  "clarifications": [
+    "language_mode 缺失时按适用性未知处理（ambiguous/unknown），不得默认成双语。"
+  ],
+  "sop": {
+    "applicability": "仅当申报的 language_mode 为“双语”时适用；中文版/英文版标记为 not_applicable。",
+    "facts_to_check": [
+      "包装上的“产品名称”与“Product Name”两个字段"
+    ],
+    "evidence_requirements": [
+      "引用同时含两个字段的包装图"
+    ],
+    "normalization": "只判存在与非空；不做翻译一致性比较，不折叠大小写。",
+    "decision_order": [
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": "两个字段都存在且值非空。",
+      "reject": "任一字段缺失或值为空。",
+      "ambiguous": "任一字段不可读。"
+    },
+    "clarifications": [
+      "language_mode 缺失时按适用性未知处理（ambiguous/unknown），不得默认成双语。"
+    ]
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "rule_id": "R015",
+  "rule_version": "3.0",
+  "family": "F03",
+  "title": "整件数量格式",
+  "change_note": "",
+  "voided_policy": "exclude",
+  "parameters": {},
+  "operator_dependencies": [
+    "quantity_text"
+  ],
+  "source_quotes": [
+    {
+      "text": "“件数”字段须为不带小数点的正整数，后接“件”；0、负数、小数或仅写“一套”不满足要求。",
+      "section": "R015 正文"
+    }
+  ],
+  "applicability_gate": {
+    "all": []
+  },
+  "conflict_checks": [],
+  "checks": [
+    {
+      "name": "件数格式",
+      "op": "quantity_text",
+      "params": {
+        "field": "件数"
+      }
+    }
+  ],
+  "clarifications": [],
+  "sop": {
+    "applicability": "对所有含包装材料的审核单元适用。",
+    "facts_to_check": [
+      "包装上的件数字段原文"
+    ],
+    "evidence_requirements": [
+      "引用件数行所在包装图"
+    ],
+    "normalization": "仅 NFKC 与首尾去空白；不把“一”等汉字数字折算成阿拉伯数字。",
+    "decision_order": [
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": "正整数（无小数点、无前导零以外的修饰）后接“件”。",
+      "reject": "0 件、负数、小数、只写“一套”或缺少“件”字。",
+      "ambiguous": "件数字段不可读。"
+    },
+    "clarifications": []
+  }
+}

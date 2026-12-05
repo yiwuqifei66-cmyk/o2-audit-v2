@@ -1,0 +1,55 @@
+{
+  "rule_id": "R048",
+  "rule_version": "3.0",
+  "family": "F08",
+  "title": "撤回日期边界",
+  "change_note": "",
+  "voided_policy": "exclude",
+  "parameters": {},
+  "operator_dependencies": [
+    "doc_withdrawal"
+  ],
+  "source_quotes": [
+    {
+      "text": "任务提供撤回日期的证明文件，在审核基准日期早于撤回日时可继续按有效期判断；在撤回日当天及之后判为 reject。撤回日合法但早于签发日则判为 ambiguous。",
+      "section": "R048 正文"
+    }
+  ],
+  "applicability_gate": {
+    "all": []
+  },
+  "conflict_checks": [],
+  "checks": [
+    {
+      "name": "撤回日边界",
+      "op": "doc_withdrawal",
+      "params": {
+        "issued_field": "签发日"
+      }
+    }
+  ],
+  "clarifications": [],
+  "sop": {
+    "applicability": "对任务提供撤回日期的审核单元适用；未提供撤回日期时本条不产生不满足项。",
+    "facts_to_check": [
+      "证明文件的撤回日期",
+      "证明文件的签发日（如有）",
+      "审核基准日期"
+    ],
+    "evidence_requirements": [
+      "引用证明文件图"
+    ],
+    "normalization": "日期按 YYYY-MM-DD；比较为日级，撤回日当天即不满足。",
+    "decision_order": [
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": "审核日早于撤回日，或任务未提供撤回日期。",
+      "reject": "审核日在撤回日当天及之后。",
+      "ambiguous": "撤回日早于签发日，或审核基准日期非法。"
+    },
+    "clarifications": []
+  }
+}

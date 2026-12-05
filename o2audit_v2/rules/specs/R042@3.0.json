@@ -1,0 +1,59 @@
+{
+  "rule_id": "R042",
+  "rule_version": "3.0",
+  "family": "F07",
+  "title": "日期加天数有效期",
+  "change_note": "",
+  "voided_policy": "exclude",
+  "parameters": {},
+  "operator_dependencies": [
+    "use_within_days"
+  ],
+  "source_quotes": [
+    {
+      "text": "声明“生产后 30 天内用于练习”的样品，审核基准日期须不早于生产日且不晚于生产日加 30 个自然日。无需判断现实保质安全性。",
+      "section": "R042 正文"
+    }
+  ],
+  "applicability_gate": {
+    "all": []
+  },
+  "conflict_checks": [],
+  "checks": [
+    {
+      "name": "生产后 30 天窗口",
+      "op": "use_within_days",
+      "params": {
+        "field": "生产日期",
+        "days": 30
+      }
+    }
+  ],
+  "clarifications": [
+    "只算 30 个自然日窗口，不判断真实保质期；生产日期优先取申报值，其次取包装印刷值。"
+  ],
+  "sop": {
+    "applicability": "对所有含包装材料的审核单元适用。",
+    "facts_to_check": [
+      "生产日期",
+      "审核基准日 review_date"
+    ],
+    "evidence_requirements": [
+      "引用生产日期行所在包装图"
+    ],
+    "normalization": "按自然日加 30 天（含端点）；生产日期须为合法公历日期。",
+    "decision_order": [
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": "生产日 ≤ 审核日 ≤ 生产日+30 天。",
+      "reject": "审核日早于生产日，或晚于生产日+30 天。",
+      "ambiguous": "生产日期缺失或不可读。"
+    },
+    "clarifications": [
+      "只算 30 个自然日窗口，不判断真实保质期；生产日期优先取申报值，其次取包装印刷值。"
+    ]
+  }
+}

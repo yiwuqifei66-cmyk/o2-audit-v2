@@ -1,0 +1,54 @@
+{
+  "rule_id": "R049",
+  "rule_version": "3.0",
+  "family": "F09",
+  "title": "材料编号跨源一致",
+  "change_note": "",
+  "voided_policy": "exclude",
+  "parameters": {},
+  "operator_dependencies": [
+    "triple_number"
+  ],
+  "source_quotes": [
+    {
+      "text": "包装、证明首页和商品申报的材料编号须三方一致。仅任意两方一致不能满足本条。",
+      "section": "R049 正文"
+    }
+  ],
+  "applicability_gate": {
+    "all": []
+  },
+  "conflict_checks": [],
+  "checks": [
+    {
+      "name": "三方材料编号",
+      "op": "triple_number",
+      "params": {}
+    }
+  ],
+  "clarifications": [],
+  "sop": {
+    "applicability": "对所有同时含包装与证明文件的审核单元适用。",
+    "facts_to_check": [
+      "包装上的材料编号",
+      "证明文件首页的材料编号",
+      "申报的 declared_material_number"
+    ],
+    "evidence_requirements": [
+      "分别引用包装与证明文件的编号行所在图"
+    ],
+    "normalization": "编号按总则做 NFKC 与去首尾空白，内部字符保留。",
+    "decision_order": [
+      "conflict",
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": "三方编号归一化后完全一致。",
+      "reject": "任一方缺失或三方不一致。",
+      "ambiguous": "申报缺少编号，或任一方编号不可读。"
+    },
+    "clarifications": []
+  }
+}

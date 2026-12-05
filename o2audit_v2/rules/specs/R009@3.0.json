@@ -1,0 +1,58 @@
+{
+  "rule_id": "R009",
+  "rule_version": "3.0",
+  "family": "F02",
+  "title": "序列号唯一性",
+  "change_note": "",
+  "voided_policy": "exclude",
+  "parameters": {},
+  "operator_dependencies": [
+    "serials"
+  ],
+  "source_quotes": [
+    {
+      "text": "申报独立销售的多件商品，每件须有可读序列号且各序列号互不相同。缺号或重复判为 reject；因图像质量无法确认时判为 ambiguous。",
+      "section": "R009 正文"
+    }
+  ],
+  "applicability_gate": {
+    "all": []
+  },
+  "conflict_checks": [],
+  "checks": [
+    {
+      "name": "序列号唯一性",
+      "op": "serials",
+      "params": {
+        "field": "序列号"
+      }
+    }
+  ],
+  "clarifications": [
+    "件数缺失时返回 unknown（QUANTITY_UNKNOWN），由上层按 ambiguous 处理；不把缺失件数当成 1。"
+  ],
+  "sop": {
+    "applicability": "仅当申报为多件（declared_quantity > 1）时适用；件数缺失或不是多件时本条不约束。",
+    "facts_to_check": [
+      "每件商品的序列号",
+      "申报的 declared_quantity"
+    ],
+    "evidence_requirements": [
+      "引用该字段所在包装图，并给出行/区域"
+    ],
+    "normalization": "型号按总则归一化（NFKC、去首尾空白、去半角空格与连字符、忽略大小写），O/0 与 I/1 保持区分。",
+    "decision_order": [
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": "可读序列号数量不少于申报件数且互不相同。",
+      "reject": "可读序列号少于申报件数，或出现重复。",
+      "ambiguous": "有序列号不可读，无法确认是否互不相同。"
+    },
+    "clarifications": [
+      "件数缺失时返回 unknown（QUANTITY_UNKNOWN），由上层按 ambiguous 处理；不把缺失件数当成 1。"
+    ]
+  }
+}

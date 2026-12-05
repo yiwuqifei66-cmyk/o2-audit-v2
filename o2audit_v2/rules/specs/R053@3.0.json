@@ -1,0 +1,55 @@
+{
+  "rule_id": "R053",
+  "rule_version": "3.0",
+  "family": "F09",
+  "title": "证明附图文字锚点匹配",
+  "change_note": "",
+  "voided_policy": "exclude",
+  "parameters": {},
+  "operator_dependencies": [
+    "anchor_fields"
+  ],
+  "source_quotes": [
+    {
+      "text": "包装实拍图上的主型号和材料编号须同时与证明附图中的可见字段匹配。只有图案、颜色或版式相似不满足要求。",
+      "section": "R053 正文"
+    }
+  ],
+  "applicability_gate": {
+    "all": []
+  },
+  "conflict_checks": [],
+  "checks": [
+    {
+      "name": "附图锚点",
+      "op": "anchor_fields",
+      "params": {}
+    }
+  ],
+  "clarifications": [
+    "本条要求证明附图中能读到与包装一致的型号与编号文字；仅图案/版式相似不构成匹配。"
+  ],
+  "sop": {
+    "applicability": "对所有同时含包装实拍图与证明附图的审核单元适用。",
+    "facts_to_check": [
+      "包装实拍图上的主型号与材料编号",
+      "证明附图中可见的型号与材料编号"
+    ],
+    "evidence_requirements": [
+      "引用包装字段行与证明附图字段行"
+    ],
+    "normalization": "型号按总则归一（大小写/空格/连字符）；编号按 NFKC 去空白。",
+    "decision_order": [
+      "conflict",
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": "型号与编号都同时匹配。",
+      "reject": "任一字段不匹配。",
+      "ambiguous": "任一字段在任一侧缺失或不可读。"
+    },
+    "clarifications": []
+  }
+}

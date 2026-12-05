@@ -1,0 +1,54 @@
+{
+  "rule_id": "R044",
+  "rule_version": "3.0",
+  "family": "F08",
+  "title": "证明有效期覆盖",
+  "change_note": "",
+  "voided_policy": "exclude",
+  "parameters": {},
+  "operator_dependencies": [
+    "doc_dates"
+  ],
+  "source_quotes": [
+    {
+      "text": "证明文件有效起始日与截止日须合法且有序，审核基准日期须位于闭区间内。到期日当天仍满足本条。",
+      "section": "R044 正文"
+    }
+  ],
+  "applicability_gate": {
+    "all": []
+  },
+  "conflict_checks": [],
+  "checks": [
+    {
+      "name": "有效期与审核日",
+      "op": "doc_dates",
+      "params": {
+        "start_field": "有效起始日",
+        "end_field": "有效截止日"
+      }
+    }
+  ],
+  "clarifications": [],
+  "sop": {
+    "applicability": "对所有含证明文件的审核单元适用。",
+    "facts_to_check": [
+      "证明文件的有效起始日与有效截止日"
+    ],
+    "evidence_requirements": [
+      "引用有效期字段行所在图"
+    ],
+    "normalization": "日期按 YYYY-MM-DD；区间闭区间；到期日当天仍满足。",
+    "decision_order": [
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": "两日期合法有序且审核日落在闭区间内。",
+      "reject": "日期非法、起始晚于截止，或审核日不在区间内。",
+      "ambiguous": "有效期不可读。"
+    },
+    "clarifications": []
+  }
+}

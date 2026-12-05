@@ -1,0 +1,63 @@
+{
+  "rule_id": "R060",
+  "rule_version": "3.0",
+  "family": "F10",
+  "title": "未定义阈值处理",
+  "change_note": "",
+  "voided_policy": "exclude",
+  "parameters": {},
+  "operator_dependencies": [
+    "small_box_model"
+  ],
+  "source_quotes": [
+    {
+      "text": "较小的练习盒可以把型号放在附签上，其他练习盒须把型号放在外包装。本规则及任务附件未定义“较小”的尺寸范围或判别方法。",
+      "section": "R060 正文"
+    }
+  ],
+  "applicability_gate": {
+    "all": [
+      {
+        "field": "scenario.is_practice_box",
+        "op": "eq",
+        "eq": true
+      }
+    ]
+  },
+  "conflict_checks": [],
+  "checks": [
+    {
+      "name": "型号位置",
+      "op": "small_box_model",
+      "params": {
+        "field": "型号"
+      }
+    }
+  ],
+  "clarifications": [
+    "“较小”没有阈值定义，附签方案无法确认是否可用时判 ambiguous；不得用 B001 的 80/100mm 或任何自造阈值替代。型号在外包装上的分支不依赖该缺口，照常判定。"
+  ],
+  "sop": {
+    "applicability": "对 scenario.is_practice_box 为真的练习盒适用。",
+    "facts_to_check": [
+      "包装上的型号所在位置（外包装/附签）",
+      "附签与包装的连接关系",
+      "申报的包装最长边"
+    ],
+    "evidence_requirements": [
+      "引用型号所在图；附签方案须显示连接关系"
+    ],
+    "normalization": "型号按总则归一；尺寸只读申报值，不从照片估计。",
+    "decision_order": [
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": "型号标注在外包装上。",
+      "reject": "型号在未连接包装的附签上，或包装上完全没有型号。",
+      "ambiguous": "型号只在附签上而“较小”阈值未定义，或型号不可读。"
+    },
+    "clarifications": []
+  }
+}

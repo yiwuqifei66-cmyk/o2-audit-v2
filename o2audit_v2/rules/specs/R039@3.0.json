@@ -1,0 +1,55 @@
+{
+  "rule_id": "R039",
+  "rule_version": "3.0",
+  "family": "F07",
+  "title": "范围包含申报值",
+  "change_note": "",
+  "voided_policy": "exclude",
+  "parameters": {},
+  "operator_dependencies": [
+    "height_range"
+  ],
+  "source_quotes": [
+    {
+      "text": "包装声明的可调高度区间须包含 declared_height_cm，区间端点允许等于申报值。只允许 cm 与 mm 按 10 倍换算。",
+      "section": "R039 正文"
+    }
+  ],
+  "applicability_gate": {
+    "all": []
+  },
+  "conflict_checks": [],
+  "checks": [
+    {
+      "name": "高度区间包含申报值",
+      "op": "height_range",
+      "params": {
+        "field": "可调高度",
+        "declared": "declared_height_cm"
+      }
+    }
+  ],
+  "clarifications": [],
+  "sop": {
+    "applicability": "对所有含包装材料的审核单元适用。",
+    "facts_to_check": [
+      "包装上的可调高度区间原文",
+      "申报值 declared_height_cm"
+    ],
+    "evidence_requirements": [
+      "引用高度区间行所在包装图"
+    ],
+    "normalization": "仅允许 cm↔mm 的 10 倍换算；端点按闭区间处理。",
+    "decision_order": [
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": "换算成 cm 后，下限≤申报值≤上限。",
+      "reject": "区间不含申报值、上下限倒置、使用 cm/mm 以外单位。",
+      "ambiguous": "区间不可读，或申报值缺失。"
+    },
+    "clarifications": []
+  }
+}

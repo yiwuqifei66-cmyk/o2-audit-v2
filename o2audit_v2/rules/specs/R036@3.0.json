@@ -1,0 +1,57 @@
+{
+  "rule_id": "R036",
+  "rule_version": "3.0",
+  "family": "F06",
+  "title": "否定词完整保留",
+  "change_note": "",
+  "voided_policy": "exclude",
+  "parameters": {},
+  "operator_dependencies": [
+    "negation_warning"
+  ],
+  "source_quotes": [
+    {
+      "text": "需要“请勿倒置”的包装，不能仅显示“请倒置”或“倒置”。明确缺少否定词判为 reject；否定词被遮挡导致无法辨认判为 ambiguous。",
+      "section": "R036 正文"
+    }
+  ],
+  "applicability_gate": {
+    "all": []
+  },
+  "conflict_checks": [],
+  "checks": [
+    {
+      "name": "否定词完整保留",
+      "op": "negation_warning",
+      "params": {
+        "required": "请勿倒置",
+        "weak": [
+          "请倒置",
+          "倒置"
+        ]
+      }
+    }
+  ],
+  "clarifications": [],
+  "sop": {
+    "applicability": "对所有提交包装实拍图的审核单元适用。",
+    "facts_to_check": [
+      "包装上的倒置警示文案"
+    ],
+    "evidence_requirements": [
+      "引用出现该文案的包装图，并给出行/区域"
+    ],
+    "normalization": "中文文案按 NFKC 后去除空格、换行与标点再比对；英文按原文大小写精确比较。",
+    "decision_order": [
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": "完整出现“请勿倒置”。",
+      "reject": "只出现“请倒置”“倒置”，或完全未见该警示。",
+      "ambiguous": "否定词所在区域被遮挡或模糊。"
+    },
+    "clarifications": []
+  }
+}

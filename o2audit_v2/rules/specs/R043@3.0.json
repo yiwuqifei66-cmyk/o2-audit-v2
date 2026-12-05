@@ -1,0 +1,54 @@
+{
+  "rule_id": "R043",
+  "rule_version": "3.0",
+  "family": "F08",
+  "title": "证明文件编号必填",
+  "change_note": "",
+  "voided_policy": "exclude",
+  "parameters": {},
+  "operator_dependencies": [
+    "doc_home_number"
+  ],
+  "source_quotes": [
+    {
+      "text": "证明文件首页须有非空“材料编号”字段。不能用文件名、二维码或页脚流水号替代首页字段。",
+      "section": "R043 正文"
+    }
+  ],
+  "applicability_gate": {
+    "all": []
+  },
+  "conflict_checks": [],
+  "checks": [
+    {
+      "name": "首页材料编号",
+      "op": "doc_home_number",
+      "params": {
+        "field": "材料编号"
+      }
+    }
+  ],
+  "clarifications": [],
+  "sop": {
+    "applicability": "对所有含证明文件的审核单元适用。",
+    "facts_to_check": [
+      "证明文件首页的“材料编号”字段行",
+      "首页版面是否完整可见"
+    ],
+    "evidence_requirements": [
+      "引用证明文件首页字段行所在图"
+    ],
+    "normalization": "字段名须为“材料编号”原文；文件名、二维码、页脚流水号不作替代。",
+    "decision_order": [
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": "首页有非空“材料编号”字段。",
+      "reject": "首页完整可见但没有该字段，或该字段为空。",
+      "ambiguous": "首页版面不完整，或该字段不可读。"
+    },
+    "clarifications": []
+  }
+}

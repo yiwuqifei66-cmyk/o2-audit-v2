@@ -1,0 +1,60 @@
+{
+  "rule_id": "R059",
+  "rule_version": "3.0",
+  "family": "F10",
+  "title": "同级冲突条款处理",
+  "change_note": "",
+  "voided_policy": "exclude",
+  "parameters": {},
+  "operator_dependencies": [
+    "practice_circle"
+  ],
+  "source_quotes": [
+    {
+      "text": "本条要求所有练习盒都在正面展示空心圆；本条另规定蓝色练习盒正面不得出现空心圆。两项为同级要求，未指定例外或优先级。",
+      "section": "R059 正文"
+    }
+  ],
+  "applicability_gate": {
+    "all": [
+      {
+        "field": "scenario.is_practice_box",
+        "op": "eq",
+        "eq": true
+      }
+    ]
+  },
+  "conflict_checks": [],
+  "checks": [
+    {
+      "name": "正面空心圆",
+      "op": "practice_circle",
+      "params": {}
+    }
+  ],
+  "clarifications": [
+    "申报为蓝色练习盒时，两条同级要求无法同时满足，本条判 ambiguous；这不是规则缺口以外的推测，非蓝色分支仍按空心圆是否可见正常判定。"
+  ],
+  "sop": {
+    "applicability": "对 scenario.is_practice_box 为真的练习盒适用；非练习盒不适用。",
+    "facts_to_check": [
+      "申报的 declared_color_version",
+      "包装正面的空心圆标志"
+    ],
+    "evidence_requirements": [
+      "引用正面视图与标志所在区域"
+    ],
+    "normalization": "颜色以申报值为准；标志须为闭合空心圆且圆内无文字。",
+    "decision_order": [
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": "非蓝色练习盒正面展示空心圆。",
+      "reject": "非蓝色练习盒正面没有空心圆。",
+      "ambiguous": "申报为蓝色（同级冲突无法同时满足）；标志不可识别。"
+    },
+    "clarifications": []
+  }
+}

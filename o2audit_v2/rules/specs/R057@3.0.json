@@ -1,0 +1,56 @@
+{
+  "rule_id": "R057",
+  "rule_version": "3.0",
+  "family": "F10",
+  "title": "两种方案择一完整满足",
+  "change_note": "",
+  "voided_policy": "exclude",
+  "parameters": {},
+  "operator_dependencies": [
+    "number_scheme"
+  ],
+  "source_quotes": [
+    {
+      "text": "材料编号可选择“包装上可见”或“固定附签上可见且连接关系明确”两种方案。任一方案完整满足即可，不得拼接两个不完整方案。",
+      "section": "R057 正文"
+    }
+  ],
+  "applicability_gate": {
+    "all": []
+  },
+  "conflict_checks": [],
+  "checks": [
+    {
+      "name": "编号方案",
+      "op": "number_scheme",
+      "params": {
+        "field": "材料编号"
+      }
+    }
+  ],
+  "clarifications": [
+    "两个方案不拼接：不能“包装上只有半个编号 + 附签上补另一半”。附签方案要求连接关系可见。"
+  ],
+  "sop": {
+    "applicability": "对所有含包装材料的审核单元适用。",
+    "facts_to_check": [
+      "材料编号的可见位置",
+      "若在附签上，附签与包装的连接关系"
+    ],
+    "evidence_requirements": [
+      "引用编号所在图；附签方案须同时显示连接件"
+    ],
+    "normalization": "编号按总则 NFKC 去空白。",
+    "decision_order": [
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": "编号完整印在包装上，或完整写在显示连接关系的固定附签上。",
+      "reject": "两处都没有编号，或编号只在未连接包装的附签上。",
+      "ambiguous": "编号不可读，或附签连接关系无法确认。"
+    },
+    "clarifications": []
+  }
+}

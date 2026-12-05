@@ -1,0 +1,58 @@
+{
+  "rule_id": "R052",
+  "rule_version": "3.0",
+  "family": "F09",
+  "title": "包装规格与证明规格对应",
+  "change_note": "",
+  "voided_policy": "exclude",
+  "parameters": {},
+  "operator_dependencies": [
+    "spec_match"
+  ],
+  "source_quotes": [
+    {
+      "text": "证明文件每个型号对应一个规格。declared_model 对应规格须等于包装规格，不得借用同文件另一型号的规格。",
+      "section": "R052 正文"
+    }
+  ],
+  "applicability_gate": {
+    "all": []
+  },
+  "conflict_checks": [],
+  "checks": [
+    {
+      "name": "规格对应",
+      "op": "spec_match",
+      "params": {
+        "doc_field": "规格",
+        "package_field": "规格"
+      }
+    }
+  ],
+  "clarifications": [
+    "证明文件可能为多个型号各列一行规格；当前读取证明面板中与 declared_model 同组的“规格”行，不读取同文件其他型号的规格。B 的抽取需保留“型号→规格”的同行关系。"
+  ],
+  "sop": {
+    "applicability": "对所有同时含包装与证明文件、且包装标注规格的审核单元适用。",
+    "facts_to_check": [
+      "证明文件中 declared_model 对应的规格",
+      "包装上标注的规格"
+    ],
+    "evidence_requirements": [
+      "引用规格行所在图"
+    ],
+    "normalization": "规格按去首尾空白与大小写不敏感比较，不做单位换算。",
+    "decision_order": [
+      "conflict",
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": "declared_model 对应规格与包装规格一致。",
+      "reject": "两者不一致，或包装未标注规格。",
+      "ambiguous": "证明文件未给出该型号的规格行，或规格不可读。"
+    },
+    "clarifications": []
+  }
+}

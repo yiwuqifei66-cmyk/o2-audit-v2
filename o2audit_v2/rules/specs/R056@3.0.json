@@ -1,0 +1,62 @@
+{
+  "rule_id": "R056",
+  "rule_version": "3.0",
+  "family": "F10",
+  "title": "多件装数量条件触发",
+  "change_note": "",
+  "voided_policy": "exclude",
+  "parameters": {},
+  "operator_dependencies": [
+    "text_required"
+  ],
+  "source_quotes": [
+    {
+      "text": "declared_quantity 大于 1 时包装须有“内含物”清单；等于 1 时不适用（label=pass，applicability=not_applicable）。数量缺失或不是正整数时判为 ambiguous。",
+      "section": "R056 正文"
+    }
+  ],
+  "applicability_gate": {
+    "all": [
+      {
+        "field": "declared_quantity",
+        "op": "gt",
+        "gt": 1
+      }
+    ]
+  },
+  "conflict_checks": [],
+  "checks": [
+    {
+      "name": "内含物清单",
+      "op": "text_required",
+      "params": {
+        "phrase": "内含物"
+      }
+    }
+  ],
+  "clarifications": [
+    "declared_quantity 为非数值、布尔或小于 1 的非法值时，适用性判为 unknown（输出 ambiguous），不按缺失当 0 或 1 处理。"
+  ],
+  "sop": {
+    "applicability": "declared_quantity 大于 1 时适用；等于 1 时不适用；缺失或非正整数按 unknown。",
+    "facts_to_check": [
+      "申报的 declared_quantity",
+      "包装上的“内含物”清单"
+    ],
+    "evidence_requirements": [
+      "引用包装上的清单所在图"
+    ],
+    "normalization": "数量按整数比较，不做单位换算。",
+    "decision_order": [
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": "适用且包装有“内含物”清单。",
+      "reject": "适用但包装没有“内含物”清单。",
+      "ambiguous": "数量缺失或不是正整数；清单区域不可读。"
+    },
+    "clarifications": []
+  }
+}

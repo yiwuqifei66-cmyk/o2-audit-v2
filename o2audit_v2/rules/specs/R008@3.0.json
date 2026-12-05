@@ -1,0 +1,62 @@
+{
+  "rule_id": "R008",
+  "rule_version": "3.0",
+  "family": "F02",
+  "title": "套装型号覆盖",
+  "change_note": "",
+  "voided_policy": "exclude",
+  "parameters": {},
+  "operator_dependencies": [
+    "component_set"
+  ],
+  "source_quotes": [
+    {
+      "text": "套装外包装列出的组件型号集合须等于 declared_component_models，重复出现不增加覆盖。缺少或多出任何型号判为 reject；列表不完整可见时判为 ambiguous。",
+      "section": "R008 正文"
+    }
+  ],
+  "applicability_gate": {
+    "all": [
+      {
+        "field": "scenario.is_multi_pack",
+        "op": "eq",
+        "eq": true
+      }
+    ]
+  },
+  "conflict_checks": [],
+  "checks": [
+    {
+      "name": "套装型号覆盖",
+      "op": "component_set",
+      "params": {}
+    }
+  ],
+  "clarifications": [
+    "若 metadata 未提供 scenario.is_multi_pack，则适用性未知、按 ambiguous 处理，不从包装张数或其他材料推断。"
+  ],
+  "sop": {
+    "applicability": "仅当申报该商品为套装（scenario.is_multi_pack 为真）时适用；字段缺失按未知处理。",
+    "facts_to_check": [
+      "外包装上的组件型号清单",
+      "申报的 declared_component_models"
+    ],
+    "evidence_requirements": [
+      "引用该字段所在包装图，并给出行/区域"
+    ],
+    "normalization": "型号按总则归一化（NFKC、去首尾空白、去半角空格与连字符、忽略大小写），O/0 与 I/1 保持区分。",
+    "decision_order": [
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": "组件型号集合（去重后）与申报清单完全一致。",
+      "reject": "缺少或多出任一型号。",
+      "ambiguous": "清单不可读或只有部分可读，无法确认集合是否完整。"
+    },
+    "clarifications": [
+      "若 metadata 未提供 scenario.is_multi_pack，则适用性未知、按 ambiguous 处理，不从包装张数或其他材料推断。"
+    ]
+  }
+}

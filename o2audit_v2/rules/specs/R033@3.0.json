@@ -1,0 +1,66 @@
+{
+  "rule_id": "R033",
+  "rule_version": "3.0",
+  "family": "F06",
+  "title": "步骤顺序明确",
+  "change_note": "",
+  "voided_policy": "exclude",
+  "parameters": {},
+  "operator_dependencies": [
+    "sequence_steps"
+  ],
+  "source_quotes": [
+    {
+      "text": "组装说明须按顺序标明“1 连接底座”“2 固定主体”“3 检查连接”。步骤缺失、重复编号或次序颠倒不符合。",
+      "section": "R033 正文"
+    }
+  ],
+  "applicability_gate": {
+    "all": []
+  },
+  "conflict_checks": [],
+  "checks": [
+    {
+      "name": "步骤顺序明确",
+      "op": "sequence_steps",
+      "params": {
+        "steps": [
+          [
+            "1",
+            "连接底座"
+          ],
+          [
+            "2",
+            "固定主体"
+          ],
+          [
+            "3",
+            "检查连接"
+          ]
+        ]
+      }
+    }
+  ],
+  "clarifications": [],
+  "sop": {
+    "applicability": "对所有提交包装实拍图的审核单元适用。",
+    "facts_to_check": [
+      "组装说明全文"
+    ],
+    "evidence_requirements": [
+      "引用出现该文案的包装图，并给出行/区域"
+    ],
+    "normalization": "中文文案按 NFKC 后去除空格、换行与标点再比对；英文按原文大小写精确比较。",
+    "decision_order": [
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": "三步齐全、编号不重复且次序正确。",
+      "reject": "缺任一步、编号重复或次序颠倒。",
+      "ambiguous": "组装说明不可读。"
+    },
+    "clarifications": []
+  }
+}

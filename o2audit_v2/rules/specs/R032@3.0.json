@@ -1,0 +1,55 @@
+{
+  "rule_id": "R032",
+  "rule_version": "3.0",
+  "family": "F06",
+  "title": "限制性文案不得自相矛盾",
+  "change_note": "",
+  "voided_policy": "exclude",
+  "parameters": {},
+  "operator_dependencies": [
+    "text_exclusive"
+  ],
+  "source_quotes": [
+    {
+      "text": "同一包装若出现“仅供室内使用”，不得同时出现“适合室外长期放置”。两句均明确可见即判为 reject，不以字号大小决定优先级。",
+      "section": "R032 正文"
+    }
+  ],
+  "applicability_gate": {
+    "all": []
+  },
+  "conflict_checks": [],
+  "checks": [
+    {
+      "name": "限制性文案不得自相矛盾",
+      "op": "text_exclusive",
+      "params": {
+        "premise": "仅供室内使用",
+        "forbidden": "适合室外长期放置"
+      }
+    }
+  ],
+  "clarifications": [],
+  "sop": {
+    "applicability": "对所有提交包装实拍图的审核单元适用。",
+    "facts_to_check": [
+      "包装上的限制性文案",
+      "包装上的许可性文案"
+    ],
+    "evidence_requirements": [
+      "引用出现该文案的包装图，并给出行/区域"
+    ],
+    "normalization": "中文文案按 NFKC 后去除空格、换行与标点再比对；英文按原文大小写精确比较。",
+    "decision_order": [
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": "两句不同时出现（或未出现限制性文案）。",
+      "reject": "两句均明确可见。",
+      "ambiguous": "文案区域被遮挡，无法确认是否出现。"
+    },
+    "clarifications": []
+  }
+}

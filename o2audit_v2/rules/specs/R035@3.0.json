@@ -1,0 +1,61 @@
+{
+  "rule_id": "R035",
+  "rule_version": "3.0",
+  "family": "F06",
+  "title": "语言声明与关键句一致",
+  "change_note": "",
+  "voided_policy": "exclude",
+  "parameters": {},
+  "operator_dependencies": [
+    "language_warning"
+  ],
+  "source_quotes": [
+    {
+      "text": "language_mode 为中文时须有“保持干燥”；为英文时须有“Keep dry”；为双语时两句都须有。英文大小写按原文精确比较。",
+      "section": "R035 正文"
+    }
+  ],
+  "applicability_gate": {
+    "all": []
+  },
+  "conflict_checks": [],
+  "checks": [
+    {
+      "name": "语言声明与关键句一致",
+      "op": "language_warning",
+      "params": {
+        "map": {
+          "中文": "保持干燥",
+          "英文": "Keep dry",
+          "双语": [
+            "保持干燥",
+            "Keep dry"
+          ]
+        }
+      }
+    }
+  ],
+  "clarifications": [],
+  "sop": {
+    "applicability": "对所有提交包装实拍图的审核单元适用。",
+    "facts_to_check": [
+      "申报的 language_mode",
+      "包装上的对应语言关键句"
+    ],
+    "evidence_requirements": [
+      "引用出现该文案的包装图，并给出行/区域"
+    ],
+    "normalization": "中文文案按 NFKC 后去除空格、换行与标点再比对；英文按原文大小写精确比较。",
+    "decision_order": [
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": "申报语言对应的关键句都出现。",
+      "reject": "申报语言要求的句子缺失（含英文大小写不一致）。",
+      "ambiguous": "language_mode 缺失或不可识别。"
+    },
+    "clarifications": []
+  }
+}

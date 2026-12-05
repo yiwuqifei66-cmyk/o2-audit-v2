@@ -1,0 +1,56 @@
+{
+  "rule_id": "R058",
+  "rule_version": "3.0",
+  "family": "F10",
+  "title": "生产日期决定版本",
+  "change_note": "",
+  "voided_policy": "exclude",
+  "parameters": {},
+  "operator_dependencies": [
+    "model_prefix_by_date"
+  ],
+  "source_quotes": [
+    {
+      "text": "生产日期早于 2026-01-01 时型号前缀要求 OLD-，当天及之后要求 NEW-。前缀大小写精确比较，不按审核日期选版本。",
+      "section": "R058 正文"
+    }
+  ],
+  "applicability_gate": {
+    "all": []
+  },
+  "conflict_checks": [],
+  "checks": [
+    {
+      "name": "型号前缀",
+      "op": "model_prefix_by_date",
+      "params": {
+        "field": "型号"
+      }
+    }
+  ],
+  "clarifications": [
+    "分界日是 2026-01-01（含当天用 NEW-）；比较对象是生产日期而不是审核日；前缀大小写必须精确。"
+  ],
+  "sop": {
+    "applicability": "对所有含包装材料且申报给出生产日期的审核单元适用。",
+    "facts_to_check": [
+      "申报的 production_date",
+      "包装上的型号原文"
+    ],
+    "evidence_requirements": [
+      "引用型号行所在图"
+    ],
+    "normalization": "型号前缀按字符大小写精确比较；生产日期按 YYYY-MM-DD 解析。",
+    "decision_order": [
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": "生产日期与型号前缀对应一致。",
+      "reject": "前缀与生产日期要求的 OLD-/NEW- 不符。",
+      "ambiguous": "生产日期缺失或非法；型号不可读；包装没有型号。"
+    },
+    "clarifications": []
+  }
+}

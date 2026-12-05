@@ -1,0 +1,54 @@
+{
+  "rule_id": "R045",
+  "rule_version": "3.0",
+  "family": "F08",
+  "title": "覆盖型号明确列出",
+  "change_note": "",
+  "voided_policy": "exclude",
+  "parameters": {},
+  "operator_dependencies": [
+    "covers_listed"
+  ],
+  "source_quotes": [
+    {
+      "text": "证明文件“覆盖型号”须逐项列出完整型号并包含 declared_model。通配符、系列名和“全部型号”不满足要求。",
+      "section": "R045 正文"
+    }
+  ],
+  "applicability_gate": {
+    "all": []
+  },
+  "conflict_checks": [],
+  "checks": [
+    {
+      "name": "覆盖型号逐项列出",
+      "op": "covers_listed",
+      "params": {
+        "field": "覆盖型号"
+      }
+    }
+  ],
+  "clarifications": [],
+  "sop": {
+    "applicability": "对所有含证明文件的审核单元适用。",
+    "facts_to_check": [
+      "证明文件的“覆盖型号”字段原文",
+      "申报的 declared_model"
+    ],
+    "evidence_requirements": [
+      "引用覆盖型号字段行所在图"
+    ],
+    "normalization": "型号按总则做大小写/空格/连字符归一；通配符与系列名不算完整型号。",
+    "decision_order": [
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": "逐项列出完整型号且包含 declared_model。",
+      "reject": "使用通配符、系列名、“全部型号”、用“等”概括，或未包含 declared_model。",
+      "ambiguous": "覆盖型号不可读，或申报缺少 declared_model。"
+    },
+    "clarifications": []
+  }
+}

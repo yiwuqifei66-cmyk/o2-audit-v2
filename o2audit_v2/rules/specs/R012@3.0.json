@@ -1,0 +1,58 @@
+{
+  "rule_id": "R012",
+  "rule_version": "3.0",
+  "family": "F02",
+  "title": "型号相似字符区分",
+  "change_note": "",
+  "voided_policy": "exclude",
+  "parameters": {},
+  "operator_dependencies": [
+    "model_strict"
+  ],
+  "source_quotes": [
+    {
+      "text": "型号含数字 0 或 1 时，包装与申报必须仍按字符身份匹配，不接受字母 O 或 I 替代。图像无法区分相似字符时判为 ambiguous。",
+      "section": "R012 正文"
+    }
+  ],
+  "applicability_gate": {
+    "all": []
+  },
+  "conflict_checks": [],
+  "checks": [
+    {
+      "name": "型号相似字符区分",
+      "op": "model_strict",
+      "params": {
+        "field": "型号"
+      }
+    }
+  ],
+  "clarifications": [
+    "先按总则归一化（忽略大小写与连字符），若两者“折叠 O→0、I→1 后相等”则判 reject（MODEL_CHAR_AMBIGUOUS），不视为形近可接受。"
+  ],
+  "sop": {
+    "applicability": "对所有提交包装实拍图的审核单元适用。",
+    "facts_to_check": [
+      "包装上的“型号”原文",
+      "申报的 declared_model"
+    ],
+    "evidence_requirements": [
+      "引用该字段所在包装图，并给出行/区域"
+    ],
+    "normalization": "型号按总则归一化（NFKC、去首尾空白、去半角空格与连字符、忽略大小写），O/0 与 I/1 保持区分。",
+    "decision_order": [
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": "型号按字符身份（含 0/1 与 O/I）与申报一致。",
+      "reject": "型号与申报不一致；包括仅用字母 O/I 代替数字 0/1 的情形。",
+      "ambiguous": "图像无法区分 0/O 或 1/I 时。"
+    },
+    "clarifications": [
+      "先按总则归一化（忽略大小写与连字符），若两者“折叠 O→0、I→1 后相等”则判 reject（MODEL_CHAR_AMBIGUOUS），不视为形近可接受。"
+    ]
+  }
+}

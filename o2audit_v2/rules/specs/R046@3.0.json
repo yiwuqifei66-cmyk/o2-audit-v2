@@ -1,0 +1,53 @@
+{
+  "rule_id": "R046",
+  "rule_version": "3.0",
+  "family": "F08",
+  "title": "作废状态优先",
+  "change_note": "",
+  "voided_policy": "keep",
+  "parameters": {},
+  "operator_dependencies": [
+    "doc_voided"
+  ],
+  "source_quotes": [
+    {
+      "text": "证明文件出现清晰“作废”标记时，不论有效期是否覆盖审核日，均判为 reject。模糊到无法确认是否为作废标记时判为 ambiguous。",
+      "section": "R046 正文"
+    }
+  ],
+  "applicability_gate": {
+    "all": []
+  },
+  "conflict_checks": [],
+  "checks": [
+    {
+      "name": "作废标记",
+      "op": "doc_voided",
+      "params": {}
+    }
+  ],
+  "clarifications": [
+    "本条要判的是作废标记本身，因此本规则构建时保留被标作废的面板（voided_policy=keep），与 B001 第 5 项“作废不作为有效证据”的排除语义不同。"
+  ],
+  "sop": {
+    "applicability": "对所有含证明文件的审核单元适用。",
+    "facts_to_check": [
+      "证明文件上的“作废”标记或作废状态文字"
+    ],
+    "evidence_requirements": [
+      "引用标注作废的证明文件图"
+    ],
+    "normalization": "作废标记按原样识别；不因有效期覆盖而豁免。",
+    "decision_order": [
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": "没有作废标记。",
+      "reject": "出现清晰“作废”标记。",
+      "ambiguous": "疑似作废标记但无法辨认。"
+    },
+    "clarifications": []
+  }
+}

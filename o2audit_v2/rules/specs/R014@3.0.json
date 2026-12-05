@@ -1,0 +1,53 @@
+{
+  "rule_id": "R014",
+  "rule_version": "3.0",
+  "family": "F03",
+  "title": "批次日期与流水号格式",
+  "change_note": "",
+  "voided_policy": "exclude",
+  "parameters": {},
+  "operator_dependencies": [
+    "batch_code_format"
+  ],
+  "source_quotes": [
+    {
+      "text": "包装“批次号”须为真实公历日期 YYYYMMDD、一个半角连字符、3 位数字流水号。非法日期或字段结构错误判为 reject。",
+      "section": "R014 正文"
+    }
+  ],
+  "applicability_gate": {
+    "all": []
+  },
+  "conflict_checks": [],
+  "checks": [
+    {
+      "name": "批次号结构",
+      "op": "batch_code_format",
+      "params": {
+        "field": "批次号"
+      }
+    }
+  ],
+  "clarifications": [],
+  "sop": {
+    "applicability": "对所有含包装材料的审核单元适用。",
+    "facts_to_check": [
+      "包装上的批次号原文"
+    ],
+    "evidence_requirements": [
+      "引用批次号行所在包装图"
+    ],
+    "normalization": "批次号不做大小写折叠；年份月日必须能还原成合法公历日期。",
+    "decision_order": [
+      "violated",
+      "unknown",
+      "all_ok"
+    ],
+    "label_conditions": {
+      "pass": "8 位真实公历日期 + 一个半角连字符 + 恰好 3 位数字。",
+      "reject": "结构错误（缺连字符、流水号非 3 位）或日期不存在（如 2031-02-29）。",
+      "ambiguous": "批次号不可读。"
+    },
+    "clarifications": []
+  }
+}
