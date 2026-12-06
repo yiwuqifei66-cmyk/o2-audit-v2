@@ -22,9 +22,14 @@ from o2audit_v2.plugins.runner import run_plugin
 from o2audit_v2.protocol.io import atomic_write_json, atomic_write_jsonl
 from o2audit_v2.store.db import WorkbenchStore
 
-OFFICIAL_DEV_DIR = Path(
-    r"d:\codex项目集\shein-o2-audit\runtime\O2_AI商品审核官_资料包\03_公开开发集"
-)
+def _official_dev_dir() -> Path:
+    root = os.environ.get("O2_PACKAGE_ROOT", "").strip()
+    if root:
+        return Path(root) / "03_公开开发集"
+    return Path(__file__).resolve().parents[4] / "O2_AI商品审核官_资料包" / "03_公开开发集"
+
+
+OFFICIAL_DEV_DIR = _official_dev_dir()
 
 
 def _make_task(uid: str, *, rule_id: str = "B001", rule_version: str = "3.1") -> dict:

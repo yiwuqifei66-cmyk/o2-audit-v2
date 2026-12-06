@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -18,9 +19,14 @@ from o2audit_v2.official.artifact_hash import tree_digest
 from o2audit_v2.official.contracts import ContractError, annotation_errors, prediction_errors, read_rows
 from o2audit_v2.protocol.io import atomic_write_json, atomic_write_jsonl, read_json, resolve_safe_material
 
-OFFICIAL_SAMPLE_DIR = Path(
-    r"d:\codex项目集\shein-o2-audit\runtime\O2_AI商品审核官_资料包\04_最小对接样例"
-)
+def _official_sample_dir() -> Path:
+    root = os.environ.get("O2_PACKAGE_ROOT", "").strip()
+    if root:
+        return Path(root) / "04_最小对接样例"
+    return Path(__file__).resolve().parents[4] / "O2_AI商品审核官_资料包" / "04_最小对接样例"
+
+
+OFFICIAL_SAMPLE_DIR = _official_sample_dir()
 
 
 def _sample_task(

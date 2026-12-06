@@ -16,10 +16,21 @@ from o2audit_v2.facts.schema import is_valid_page_facts
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
+def _env_path(name: str) -> str | None:
+    return os.environ.get(name) or None
+
+
+def _package_assets() -> Path | None:
+    package_root = _env_path("O2_PACKAGE_ROOT")
+    if package_root:
+        return Path(package_root) / "03_公开开发集" / "inputs" / "assets"
+    return None
+
+
 _ASSET_CANDIDATES = (
-    os.environ.get("O2_PUBLIC_ASSETS"),
-    REPO_ROOT.parent / "03_公开开发集" / "inputs" / "assets",
-    Path(r"C:\Users\www35\Desktop\AI商品审核官\O2_AI商品审核官_资料包\03_公开开发集\inputs\assets"),
+    _env_path("O2_PUBLIC_ASSETS"),
+    _package_assets(),
+    REPO_ROOT.parents[1] / "O2_AI商品审核官_资料包" / "03_公开开发集" / "inputs" / "assets",
 )
 
 

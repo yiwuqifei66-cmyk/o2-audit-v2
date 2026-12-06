@@ -12,17 +12,24 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import pathlib
 import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-DATA = pathlib.Path(
-    r"C:\Users\www35\Desktop\AI商品审核官\O2_AI商品审核官_资料包\03_公开开发集"
-)
-RULES_JSONL = pathlib.Path(
-    r"C:\Users\www35\Desktop\AI商品审核官\O2_AI商品审核官_资料包\04_最小对接样例\rules.jsonl"
-)
+
+
+def _package_root() -> pathlib.Path:
+    """官方资料包根目录：优先 O2_PACKAGE_ROOT，退回仓库同级默认布局。"""
+    env = os.environ.get("O2_PACKAGE_ROOT", "").strip()
+    if env:
+        return pathlib.Path(env)
+    return ROOT.parents[1] / "O2_AI商品审核官_资料包"
+
+
+DATA = _package_root() / "03_公开开发集"
+RULES_JSONL = _package_root() / "04_最小对接样例" / "rules.jsonl"
 
 sys.path.insert(0, str(ROOT))
 

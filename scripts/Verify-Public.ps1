@@ -1,4 +1,4 @@
-﻿param(
+param(
     [string] $PackageRoot = "",
     [string] $OutputRoot = "runtime\verification"
 )
@@ -30,8 +30,9 @@ try {
     }
 
     Invoke-Py -m o2audit_v2 build --rules "$Sample\rules.jsonl" --config "$Sample\config.json" --out "$RunDir\artifacts"
-    Invoke-Py -m o2audit_v2 evaluate --plugin conclusion --inputs "$Dev\inputs\audit_inputs.jsonl" --outputs "$Dev\reference_predictions.jsonl" --references "$Dev\references\audit_gold.jsonl" --out "$RunDir\conclusion.json"
-    Invoke-Py -m o2audit_v2 evaluate --plugin evidence --inputs "$Dev\inputs\audit_inputs.jsonl" --outputs "$Dev\reference_predictions.jsonl" --references "$Dev\references\audit_gold.jsonl" --out "$RunDir\evidence.json"
+    Invoke-Py -m o2audit_v2 infer --input "$Dev\inputs\audit_inputs.jsonl" --artifacts "$RunDir\artifacts" --out "$RunDir\predictions.jsonl"
+    Invoke-Py -m o2audit_v2 evaluate --plugin conclusion --inputs "$Dev\inputs\audit_inputs.jsonl" --outputs "$RunDir\predictions.jsonl" --references "$Dev\references\audit_gold.jsonl" --out "$RunDir\conclusion.json"
+    Invoke-Py -m o2audit_v2 evaluate --plugin evidence --inputs "$Dev\inputs\audit_inputs.jsonl" --outputs "$RunDir\predictions.jsonl" --references "$Dev\references\audit_gold.jsonl" --out "$RunDir\evidence.json"
 
     Write-Output "验证产物已写入：$RunDir"
 } finally {
