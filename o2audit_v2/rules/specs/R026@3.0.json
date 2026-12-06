@@ -16,13 +16,7 @@
     }
   ],
   "applicability_gate": {
-    "all": [
-      {
-        "field": "scenario.is_practice_box",
-        "op": "eq",
-        "eq": true
-      }
-    ]
+    "all": []
   },
   "conflict_checks": [],
   "checks": [
@@ -37,7 +31,7 @@
   ],
   "sop": {
     "applicability": {
-      "summary": "scenario.is_practice_box"
+      "summary": "始终适用（无前置适用条件）"
     },
     "facts_to_check": [
       "`triangle_dot`：三角点标"

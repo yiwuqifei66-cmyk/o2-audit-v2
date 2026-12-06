@@ -7,14 +7,8 @@
   ],
   "sop": {
     "applicability": {
-      "text": "{'summary': 'scenario.is_practice_box'}",
-      "gate": [
-        {
-          "field": "scenario.is_practice_box",
-          "op": "eq",
-          "eq": true
-        }
-      ]
+      "text": "{'summary': '始终适用（无前置适用条件）'}",
+      "gate": []
     },
     "facts_to_check": [
       {
@@ -100,9 +94,7 @@
         "metadata",
         "materials"
       ],
-      "metadata_paths": [
-        "scenario.is_practice_box"
-      ],
+      "metadata_paths": [],
       "material_roles": [
         "package_photos",
         "document"
