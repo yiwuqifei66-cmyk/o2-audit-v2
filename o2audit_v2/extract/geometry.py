@@ -162,8 +162,12 @@ def _assign_carrier(cv2, image: np.ndarray, panel: dict) -> None:
     body_box = _bbox([[x, y], [x + w, y + h]], width, height)
     panel_box = panel["bbox"]
 
-    # 面板基本落在主体内部 => 印制/粘贴在包装上。
-    if _overlap(panel_box, body_box) > 0.7 and _area(panel_box) < _area(body_box) * 0.95:
+    # 面板基本落在主体内部，或主体（印制标签区）落在面板内部 => 印制/粘贴在包装上。
+    # “主体”是最大轮廓，可能是包装本身，也可能是包装面上的印制标签区，两种都算 printed。
+    # 但印制标签区须显著小于面板（<50%），否则主体其实是包装本体（附签场景）而非标签。
+    body_in_panel = _overlap(body_box, panel_box) > 0.7 and _area(body_box) < _area(panel_box) * 0.5
+    panel_in_body = _overlap(panel_box, body_box) > 0.7 and _area(panel_box) < _area(body_box) * 0.95
+    if body_in_panel or panel_in_body:
         panel["carrier"] = {"type": "printed", "connection_visible": None}
         return
 
@@ -204,11 +208,14 @@ def _detect_panels(image: np.ndarray, ocr_lines: list[dict], kind_hint: str) -> 
             if cv2 is not None:
                 _assign_carrier(cv2, image, panel)
             panels.append(panel)
-        # 有文字但不在任何矩形内的行，挂到一个“文字区”面板，避免字段丢失
+        # 有文字但不在任何矩形内的行，挂到一个“文字区”面板，避免字段丢失。
+        # 但若该文字区与已有矩形面板高度重叠（页眉/页脚装饰撑大了包围盒），不另建面板，
+        # 否则同一内容会被拆成“空矩形面板 + 文字面板”，字段被抢到后者导致误判缺失。
         loose = [line for line in ocr_lines if not any(_overlap(line["bbox"], p["bbox"]) > 0.3 for p in panels)]
         if loose:
             box = _text_bbox(loose)
-            panels.append(_panel_from_box(box, f"panel-{len(panels) + 1}", kind_hint))
+            if not any(_overlap(box, p["bbox"]) > 0.5 for p in panels):
+                panels.append(_panel_from_box(box, f"panel-{len(panels) + 1}", kind_hint))
     else:
         panels = _cluster_lines_into_panels(ocr_lines)
         for panel in panels:

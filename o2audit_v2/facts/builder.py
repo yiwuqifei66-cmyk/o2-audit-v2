@@ -61,14 +61,18 @@ def _resolve(data_root: Path, relative_path: str) -> Path:
 
 
 def _split_field(text: str) -> tuple[str, str] | None:
-    """把 ``型号：EDU-753`` 拆成 (字段名, 值)；不匹配字段名词典返回 None。"""
+    """把 ``型号：EDU-753`` 拆成 (字段名, 值)；不匹配字段名词典返回 None。
+
+    ``型号：``（字段名后无值，如值被遮挡/打码）也返回 (字段名, "")，表示“字段在但
+    值不可读”，由调用方转成 ``unreadable``，而不是当成字段缺失。
+    """
     for separator in ("：", ":"):
         index = text.find(separator)
         if index <= 0:
             continue
         name = text[:index].strip()
         value = text[index + len(separator):].strip()
-        if name in _FIELD_NAMES and value:
+        if name in _FIELD_NAMES:
             return name, value
     return None
 
@@ -138,9 +142,15 @@ def _parse_fields(panels: list[dict], lines: list[dict]) -> None:
             if split is None:
                 continue
             name, value = split
-            panel["fields"].append(
-                {"name": name, "raw": text, "value": value, "status": "value", "bbox": line.get("bbox")}
-            )
+            if value:
+                panel["fields"].append(
+                    {"name": name, "raw": text, "value": value, "status": "value", "bbox": line.get("bbox")}
+                )
+            else:
+                # 字段名在、值被遮挡/打码 => unreadable，不是 missing
+                panel["fields"].append(
+                    {"name": name, "raw": text, "value": None, "status": "unreadable", "bbox": line.get("bbox")}
+                )
 
 
 def _apply_occlusions(panels: list[dict], occlusions: list[dict]) -> None:
