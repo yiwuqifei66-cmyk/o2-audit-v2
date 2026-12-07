@@ -235,27 +235,62 @@ def chk_occlusion_supplement(params: dict, ctx: dict) -> Res:
     target = (ctx.get("declared") or {}).get("target_field") or params.get("field")
     if not target:
         return Res(None, "TARGET_FIELD_UNKNOWN", "未提供待核验字段名。")
-    obscured = False
-    readable_elsewhere = False
+    obscured = []
+    readable = []
     for page in _package_pages(ctx):
-        occlusions = [o for o in page.get("occlusions") or [] if _bbox(o)]
+        occlusions = [o for o in page.get('occlusions') or [] if _bbox(o)]
         for panel in _panels(page):
             item = _field(panel, target)
             if not item:
                 continue
-            if _readable(item):
-                box = _bbox(item)
-                if box and not any(_overlap(_bbox(o), box) for o in occlusions):
-                    readable_elsewhere = True
-            else:
-                box = _bbox(item)
-                if box and any(_overlap(_bbox(o), box) for o in occlusions):
-                    obscured = True
-    if readable_elsewhere:
-        return Res(True, "", f"{target} 在无遮挡视图中可见。")
+            box = _bbox(item)
+            covered = any(o.get('covers_field') == target or (box and _overlap(_bbox(o), box))
+                          for o in occlusions)
+            if _readable(item) and not covered:
+                readable.append(page)
+            elif covered:
+                obscured.append(page)
+    if not obscured and readable:
+        return Res(True, '', f'{target} 在无遮挡视图中可见。')
+    if obscured and not readable:
+        return Res(False, 'OCCLUDED_NO_SUPPLEMENT', f'{target} 被遮挡且未提供同字段补充视图。')
+
+    def anchors(page):
+        return {name: item for panel in _panels(page)
+                for name in ('材料编号', '型号', '主型号') if name != target
+                if (item := _field(panel, name)) is not None}
+
+    for original in obscured:
+        matched = False
+        conflict = False
+        for supplement in readable:
+            left, right = anchors(original), anchors(supplement)
+            shared = set(left) & set(right)
+            unknown = False
+            equal = False
+            mismatch = False
+            for name in shared:
+                if not _readable(left[name]) or not _readable(right[name]):
+                    unknown = True
+                    continue
+                normalize = ops.normalize_number if name == '材料编号' else ops.normalize_model_key
+                if normalize(str(left[name]['value'])) != normalize(str(right[name]['value'])):
+                    mismatch = True
+                else:
+                    equal = True
+            conflict = conflict or mismatch
+            # Pages of the same supplied material already have an explicit association.
+            same_material = original.get('material_id') and original.get('material_id') == supplement.get('material_id')
+            if not mismatch and not unknown and (equal or (not shared and same_material)):
+                matched = True
+                break
+        if not matched:
+            if conflict:
+                return Res(False, 'SUPPLEMENT_ANCHOR_MISMATCH', '补充视图与主图的业务锚点冲突。')
+            return Res(None, 'SUPPLEMENT_ANCHOR_UNKNOWN', '业务锚点不可读或缺失，无法关联补充视图。')
     if obscured:
-        return Res(False, "OCCLUDED_NO_SUPPLEMENT", f"{target} 被遮挡且未提供同字段补充视图。")
-    return Res(None, "OCCLUSION_UNKNOWN", f"{target} 的遮挡情况不可判读。")
+        return Res(True, '', f'{target} 的补充视图可读且关联成立。')
+    return Res(None, 'OCCLUSION_UNKNOWN', f'{target} 的遮挡情况不可判读。')
 
 
 def chk_photo_only(params: dict, ctx: dict) -> Res:
@@ -322,6 +357,9 @@ def chk_same_label(params: dict, ctx: dict) -> Res:
                     located[name].append((panel, item))
     for name in fields:
         if not located[name]:
+            if any(panel.get('region_complete') is False
+                   for page in _package_pages(ctx) for panel in _panels(page)):
+                return Res(None, 'LABEL_BOUNDARY_UNKNOWN', '标签区域受遮挡，无法确认字段及边界。')
             return Res(False, "FIELD_MISSING", f"未找到{name}字段。")
     panels = [
         id(panel)

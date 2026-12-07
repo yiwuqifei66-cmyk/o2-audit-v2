@@ -17,6 +17,7 @@ OpenCV 不可用时返回 ``None``。
 from __future__ import annotations
 
 import numpy as np
+import re
 
 
 def _cv2():
@@ -29,8 +30,26 @@ def _cv2():
 
 def _detect_grid_lines(cv2, gray: np.ndarray) -> tuple[list[int], list[int]]:
     """返回横向线 y 坐标与纵向线 x 坐标（像素，已聚类去重）。"""
-    edges = cv2.Canny(gray, 50, 150)
     height, width = gray.shape[:2]
+    if hasattr(cv2, 'morphologyEx'):
+        binary = np.uint8(gray < 160) * 255
+        horizontal = cv2.morphologyEx(binary, cv2.MORPH_OPEN, np.ones((1, max(20, width // 12)), np.uint8))
+        vertical = cv2.morphologyEx(binary, cv2.MORPH_OPEN, np.ones((max(20, height // 12), 1), np.uint8))
+        count, labels, stats, _ = cv2.connectedComponentsWithStats(horizontal | vertical)
+        candidates = []
+        for index in range(1, count):
+            x, y, w, h, area = stats[index]
+            if w < width * 0.15 or h < height * 0.15:
+                continue
+            region = labels[y:y+h, x:x+w] == index
+            ys = _cluster_1d((np.flatnonzero((horizontal[y:y+h, x:x+w] * region > 0).sum(axis=1) > w * 0.7) + y).tolist(), 5)
+            xs = _cluster_1d((np.flatnonzero((vertical[y:y+h, x:x+w] * region > 0).sum(axis=0) > h * 0.7) + x).tolist(), 5)
+            if len(ys) >= 3 and len(xs) >= 3:
+                candidates.append((len(xs) * len(ys), ys, xs))
+        if candidates:
+            _, ys, xs = max(candidates)
+            return ys, xs
+    edges = cv2.Canny(gray, 50, 150)
     lines = cv2.HoughLinesP(edges, 1, np.pi / 180, threshold=60, minLineLength=int(min(height, width) * 0.2), maxLineGap=12)
     if lines is None:
         return [], []
@@ -62,12 +81,13 @@ def _state_of_cell(cv2, gray: np.ndarray, x1: int, y1: int, x2: int, y2: int) ->
     """按像素纹理判三态：黑点 -> present，空白 -> absent，斜纹 -> unreadable。"""
     region = gray[y1:y2, x1:x2]
     if region.size == 0:
-        return "absent"
-    dark_ratio = float((region < 128).mean())
-    if dark_ratio > 0.08:
-        return "present"
-    if _has_diagonal_stripes(cv2, region):
         return "unreadable"
+    dark_ratio = float((region < 128).mean())
+    # A broad gray/hatched patch is not a blank cell or a compact solid dot.
+    if float((region < 225).mean()) > 0.4 or _has_diagonal_stripes(cv2, region):
+        return "unreadable"
+    if dark_ratio > 0.002:
+        return "present"
     return "absent"
 
 
@@ -79,89 +99,48 @@ def _has_diagonal_stripes(cv2, region: np.ndarray) -> bool:
     lines = cv2.HoughLinesP(edges, 1, np.pi / 4, threshold=30, minLineLength=int(min(region.shape) * 0.3), maxLineGap=6)
     if lines is None:
         return False
-    diag = [l for l in np.asarray(lines).reshape(-1, 4) if abs(abs(l[0] - l[2]) - abs(l[1] - l[3])) < max(region.shape) * 0.35]
+    diag = [l for l in np.asarray(lines).reshape(-1, 4)
+            if abs(l[0] - l[2]) > 8 and abs(l[1] - l[3]) > 8
+            and 0.5 < abs(l[0] - l[2]) / abs(l[1] - l[3]) < 2]
     return len(diag) >= 3
 
 
-def _header_map(ocr_lines: list[dict], index: int, axis: str) -> dict[float, str]:
-    """把表头 OCR 行按“中心坐标 -> 文本”映射，供行列身份绑定。"""
-    mapping: dict[float, str] = {}
-    for line in ocr_lines:
-        text = str(line.get("text") or "").strip()
-        if not text:
-            continue
-        box = line.get("bbox")
-        if not box:
-            continue
-        center = (box[1] + box[3]) / 2 if axis == "y" else (box[0] + box[2]) / 2
-        mapping[center] = text
-    return mapping
-
-
-def _bind_headers(lines: list[int], header_map: dict[float, str], axis: str) -> list[str]:
-    """把每条网格线的位置绑到最近的表头文本；绑不上则用 None 占位。"""
-    identity: list[str] = []
-    for value in lines:
-        if not header_map:
-            identity.append("")
-            continue
-        center = min(header_map, key=lambda c: abs(c - value))
-        identity.append(header_map[center])
-    return identity
+def _bind_headers(boundaries: list[int], lines: list[dict], axis: int, scale: int) -> list[str]:
+    """Bind each interval to one aligned OCR identity, never to a guessed index."""
+    identities = []
+    for low, high in zip(boundaries, boundaries[1:]):
+        candidates = [line for line in lines
+                      if low < (line['bbox'][axis] + line['bbox'][axis + 2]) * scale / 2 < high]
+        if len(candidates) != 1:
+            return []
+        identities.append(candidates[0]['text'].strip())
+    return identities if len(set(identities)) == len(identities) else []
 
 
 def detect_component_matrix(image: np.ndarray, ocr_lines: list[dict], panels: list[dict]) -> dict | None:
-    """若页面包含组件对应矩阵，提取行列标题与每个单元格状态及归一化坐标。"""
+    """Extract identities from aligned headers and states from grid interiors."""
     cv2 = _cv2()
     if cv2 is None or image.ndim != 3 or image.shape[2] < 3:
         return None
     gray = cv2.cvtColor(image, cv2.COLOR_RGB2GRAY)
-    height, width = gray.shape[:2]
-    y_lines, x_lines = _detect_grid_lines(cv2, gray)
-    if len(y_lines) < 3 or len(x_lines) < 3:  # 至少要有表头 + 两行/两列数据
+    height, width = gray.shape
+    ys, xs = _detect_grid_lines(cv2, gray)
+    if len(ys) < 3 or len(xs) < 3:
         return None
-
-    # 只保留表格内部网格线：去掉最外圈边界，行/列按坐标升序
-    inner_rows = sorted(y_lines)
-    inner_cols = sorted(x_lines)
-
-    # 行标题在表格左侧、列标题在表格上方
-    left_header = _header_map(
-        [l for l in ocr_lines if l.get("bbox") and l["bbox"][2] <= inner_cols[0] / width + 0.02],
-        0, "y",
-    )
-    top_header = _header_map(
-        [l for l in ocr_lines if l.get("bbox") and l["bbox"][3] <= inner_rows[0] / height + 0.02],
-        0, "x",
-    )
-    row_ids = _bind_headers(inner_rows, left_header, "y")
-    col_ids = _bind_headers(inner_cols, top_header, "x")
-    # 行列身份必须来自表头 OCR；表头缺失即放弃（不按顺序编号）。
-    if not any(row_ids) or not any(col_ids):
+    tokens = [line for line in ocr_lines if line.get('bbox')
+              and re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]*', line.get('text', '').strip())]
+    left = [line for line in tokens if 0 <= xs[0] / width - line['bbox'][2] <= 0.15]
+    top = [line for line in tokens if 0 <= ys[0] / height - line['bbox'][3] <= 0.08]
+    rows = _bind_headers(ys, left, 1, height)
+    cols = _bind_headers(xs, top, 0, width)
+    if not rows or not cols:
         return None
-
-    cells: list[dict] = []
-    for ri in range(len(inner_rows) - 1):
-        for ci in range(len(inner_cols) - 1):
-            y1, y2 = inner_rows[ri], inner_rows[ri + 1]
-            x1, x2 = inner_cols[ci], inner_cols[ci + 1]
-            state = _state_of_cell(cv2, gray, x1, y1, x2, y2)
-            cells.append(
-                {
-                    "row_id": row_ids[ri],
-                    "col_id": col_ids[ci],
-                    "state": state,
-                    "bbox": [
-                        round(x1 / width, 6),
-                        round(y1 / height, 6),
-                        round(x2 / width, 6),
-                        round(y2 / height, 6),
-                    ],
-                }
-            )
-
-    return {
-        "row_ids": [rid for rid in row_ids[:-1]],
-        "col_ids": [cid for cid in col_ids[:-1]],
-        "cells": cells,
-    }
+    cells = []
+    for ri, (y1, y2) in enumerate(zip(ys, ys[1:])):
+        for ci, (x1, x2) in enumerate(zip(xs, xs[1:])):
+            margin = max(4, int(min(x2 - x1, y2 - y1) * 0.04))
+            state = _state_of_cell(cv2, gray, x1 + margin, y1 + margin, x2 - margin, y2 - margin)
+            cells.append({'row_id': rows[ri], 'col_id': cols[ci], 'state': state,
+                          'bbox': [round(x1 / width, 6), round(y1 / height, 6),
+                                   round(x2 / width, 6), round(y2 / height, 6)]})
+    return {'row_ids': rows, 'col_ids': cols, 'cells': cells}

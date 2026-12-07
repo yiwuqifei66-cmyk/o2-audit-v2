@@ -14,6 +14,7 @@
 from __future__ import annotations
 
 import re
+from datetime import date
 
 #: 与 facts/builder 共用的字段名词典；匹配指令里出现的字段名。
 _FIELD_NAMES = (
@@ -67,11 +68,28 @@ def _locate_field(page_facts: dict, name: str) -> tuple[str | None, str, list[fl
                 continue
             box = field.get("bbox") or panel.get("bbox") or fallback_box
             if field.get("status") == "unreadable":
+                for occlusion in page_facts.get('occlusions') or []:
+                    cover = occlusion.get('bbox')
+                    if cover and occlusion.get('covers_field') == name and min(box[3], cover[3]) > max(box[1], cover[1]):
+                        box = [min(box[0], cover[0]), min(box[1], cover[1]),
+                               max(box[2], cover[2]), max(box[3], cover[3])]
                 return None, "unreadable", box
             if field.get("status") == "invalid":
                 return field.get("value"), "invalid_value", box
             value = _field_value(field)
             if value not in (None, ""):
+                raw_value = str(field.get('value') or '').strip()
+                valid = True
+                if name == '材料编号':
+                    valid = re.fullmatch(r'QLAB-[0-9]{6}', raw_value) is not None
+                elif name in {'生产日期', '有效起始日', '有效截止日', '启用日', '截止日', '签发日'}:
+                    try:
+                        valid = re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', raw_value) is not None
+                        date.fromisoformat(raw_value)
+                    except ValueError:
+                        valid = False
+                if not valid:
+                    return value, 'invalid_value', box
                 return value, "value", box
             return None, "unreadable", box
         if fallback_box is _FULL_PAGE:

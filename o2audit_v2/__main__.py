@@ -26,10 +26,32 @@ def build_parser() -> argparse.ArgumentParser:
     serve = subparsers.add_parser("serve", help="启动本地可视化工作台")
     serve.add_argument("--port", type=int, default=8876)
     serve.add_argument("--runtime", type=Path, default=Path("runtime"))
+    subparsers.add_parser("plugins", help="列出已注册的只读评估插件")
+    deliver = subparsers.add_parser("deliver", help="生成纯净官方交付目录")
+    deliver.add_argument("--package-root", type=Path)
+    deliver.add_argument("--out", type=Path, required=True)
     return parser
 
 
 def _dispatch(args) -> int:
+    if args.command == "plugins":
+        import json
+        from .plugins.runner import plugin_registry
+
+        print(json.dumps(plugin_registry(), ensure_ascii=False, indent=2))
+        return 0
+
+    if args.command == "deliver":
+        import json
+        import os
+        from .build.delivery import run_delivery
+
+        package_root = args.package_root or os.environ.get("O2_PACKAGE_ROOT")
+        if not package_root:
+            raise ValueError("请设置 O2_PACKAGE_ROOT 或传入 --package-root")
+        print(json.dumps(run_delivery(Path(package_root), args.out), ensure_ascii=False, indent=2))
+        return 0
+
     if args.command == "build":
         from .build.builder import run_build
 

@@ -102,7 +102,7 @@ def _detect_rectangles(cv2, image: np.ndarray) -> list[list[float]]:
     thresh = cv2.adaptiveThreshold(
         gray, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY_INV, 31, 15
     )
-    contours, _ = cv2.findContours(thresh, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    contours, _ = cv2.findContours(thresh, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)
     rects: list[list[float]] = []
     image_area = max(1, height * width)
     for contour in contours:
@@ -114,11 +114,23 @@ def _detect_rectangles(cv2, image: np.ndarray) -> list[list[float]]:
         if len(approx) < 4 or len(approx) > 6:
             continue
         x, y, w, h = cv2.boundingRect(approx)
+        # Require continuous ink on all four sides; text and solid patches are not frames.
+        band = 5
+        patch = thresh[y:y+h, x:x+w] > 0
+        sides = [patch[:band].any(axis=0).mean(), patch[-band:].any(axis=0).mean(),
+                 patch[:, :band].any(axis=1).mean(), patch[:, -band:].any(axis=1).mean()]
+        if min(sides) < 0.8 or patch.mean() > 0.4:
+            continue
         # 排除接近整图的“外框”，只保留真正的标签/文件块
         if w / width > 0.9 and h / height > 0.9:
             continue
         rects.append(_bbox([[x, y], [x + w, y + h]], width, height))
-    return _merge_overlaps(rects)
+    unique = []
+    for box in sorted(rects, key=_area, reverse=True):
+        if not any(_overlap(box, other) > 0.9
+                   and _area(box) / _area(other) > 0.85 for other in unique):
+            unique.append(box)
+    return unique
 
 
 def _merge_overlaps(boxes: list[list[float]], iou: float = 0.5) -> list[list[float]]:
@@ -157,7 +169,9 @@ def _assign_carrier(cv2, image: np.ndarray, panel: dict) -> None:
     contours, _ = cv2.findContours(thresh, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
     if not contours:
         return
-    body = max(contours, key=cv2.contourArea)
+    # An open packaging outline has little contour area but a large spatial extent.
+    # Do not mistake the closed label itself for the body and its own edge for a cord.
+    body = max(contours, key=lambda contour: np.prod(cv2.boundingRect(contour)[2:]))
     x, y, w, h = cv2.boundingRect(body)
     body_box = _bbox([[x, y], [x + w, y + h]], width, height)
     panel_box = panel["bbox"]
@@ -222,6 +236,27 @@ def _detect_panels(image: np.ndarray, ocr_lines: list[dict], kind_hint: str) -> 
             panel["kind"] = kind_hint
             if cv2 is not None:
                 _assign_carrier(cv2, image, panel)
+    if cv2 is not None and len(panels) > 1:
+        # A cord must span the gap between two distinct frames, not trace a frame edge.
+        h, w = image.shape[:2]
+        gray = cv2.cvtColor(image, cv2.COLOR_RGB2GRAY)
+        segments = cv2.HoughLinesP(cv2.Canny(gray, 50, 150), 1, np.pi / 180,
+                                  threshold=30, minLineLength=max(20, int(w * 0.03)), maxLineGap=5)
+        if segments is not None:
+            for left in panels:
+                for right in panels:
+                    if _area(left['bbox']) <= _area(right['bbox']) or _overlap(left['bbox'], right['bbox']) > 0:
+                        continue
+                    for x1, y1, x2, y2 in np.asarray(segments).reshape(-1, 4):
+                        segment = [x1 / w, y1 / h, x2 / w, y2 / h]
+                        midpoint = [(segment[0]+segment[2])/2, (segment[1]+segment[3])/2]
+                        middle = [*midpoint, *midpoint]
+                        if (_segment_touches(segment, left['bbox'], 0.01)
+                                and _segment_touches(segment, right['bbox'], 0.01)
+                                and not _segment_touches(middle, left['bbox'], 0)
+                                and not _segment_touches(middle, right['bbox'], 0)):
+                            right['carrier'] = {'type': 'tag', 'connection_visible': True}
+                            break
     return panels
 
 
@@ -231,35 +266,44 @@ def _detect_panels(image: np.ndarray, ocr_lines: list[dict], kind_hint: str) -> 
 
 
 def _detect_occlusions(image: np.ndarray, panels: list[dict]) -> list[dict]:
-    """斜纹纸贴（对角条纹）检测；其余遮挡类型暂不臆测，返回空。"""
+    """Find bounded neutral patches and real diagonal stripe groups."""
     cv2 = _cv2()
     if cv2 is None or not panels:
         return []
     gray = cv2.cvtColor(image, cv2.COLOR_RGB2GRAY)
-    edges = cv2.Canny(gray, 80, 200)
-    occlusions: list[dict] = []
-    for index, panel in enumerate(panels, 1):
-        box = panel["bbox"]
-        h, w = image.shape[:2]
-        x1, y1 = int(box[0] * w), int(box[1] * h)
-        x2, y2 = int(box[2] * w), int(box[3] * h)
-        region = edges[y1:y2, x1:x2]
-        if region.size == 0:
+    h, w = gray.shape
+    neutral = image.max(axis=2).astype(int) - image.min(axis=2).astype(int) < 18
+    mask = np.uint8((gray >= 90) & (gray <= 215) & neutral) * 255
+    mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+    contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    boxes = []
+    for contour in contours:
+        x, y, bw, bh = cv2.boundingRect(contour)
+        if bw < w * 0.04 or bh < h * 0.012 or bw * bh < w * h * 0.0008:
             continue
-        # 斜纹贴：两条对角线方向的高频边缘占比高（粗判，检出才报，检不出不报）
-        diag = cv2.HoughLinesP(
-            region, 1, np.pi / 4, threshold=40, minLineLength=int(min(region.shape) * 0.4), maxLineGap=10
-        )
-        if diag is not None and len(diag) >= 3:
-            occlusions.append(
-                {
-                    "occlusion_id": f"o{index}",
-                    "bbox": box,
-                    "kind": "stripe_sticker",
-                    "covers_field": None,
-                }
-            )
-    return occlusions
+        if bw > w * 0.95 or bh > h * 0.5:
+            continue
+        box = _bbox([[x, y], [x+bw, y+bh]], w, h)
+        if any(_overlap(box, panel['bbox']) > 0.3 for panel in panels):
+            boxes.append((box, 'other'))
+            if bw > w * 0.3:
+                for panel in panels:
+                    if _overlap(box, panel['bbox']) > 0.1:
+                        panel['region_complete'] = False
+    edges = cv2.Canny(gray, 80, 200)
+    segments = cv2.HoughLinesP(edges, 1, np.pi / 180, threshold=40,
+                              minLineLength=max(30, int(min(h, w) * 0.06)), maxLineGap=3)
+    if segments is not None:
+        diagonal = []
+        for x1, y1, x2, y2 in np.asarray(segments).reshape(-1, 4):
+            dx, dy = abs(int(x2)-int(x1)), abs(int(y2)-int(y1))
+            if dx > 10 and dy > 10 and 0.5 < dx / dy < 2:
+                diagonal.append(_bbox([[x1, y1], [x2, y2]], w, h))
+        for box in _merge_overlaps(diagonal, 0.1):
+            if sum(_overlap(box, segment) > 0.5 for segment in diagonal) >= 3:
+                boxes.append((box, 'stripe_sticker'))
+    return [{'occlusion_id': f'o{i}', 'bbox': box, 'kind': kind, 'covers_field': None}
+            for i, (box, kind) in enumerate(boxes, 1)]
 
 
 # --------------------------------------------------------------------------- #
@@ -330,6 +374,7 @@ def _detect_marks(image: np.ndarray, ocr_lines: list[dict]) -> list[dict]:
 
     marks: list[dict] = []
     seen = 0
+    polygons = []
     for contour in contours:
         area = cv2.contourArea(contour)
         if area / image_area < 0.0002 or area / image_area > 0.05:
@@ -379,6 +424,7 @@ def _detect_marks(image: np.ndarray, ocr_lines: list[dict]) -> list[dict]:
             )
 
         seen += 1
+        polygons.append(approx)
         marks.append(
             {
                 "shape": shape,
@@ -389,7 +435,23 @@ def _detect_marks(image: np.ndarray, ocr_lines: list[dict]) -> list[dict]:
                 "color": _classify_color(cv2, image, box),
             }
         )
-    return marks
+    unique = []
+    unique_polygons = []
+    for mark, polygon in sorted(zip(marks, polygons), key=lambda pair: _area(pair[0]['bbox']), reverse=True):
+        if any(mark['shape'] == other['shape'] and _overlap(mark['bbox'], other['bbox']) > 0.9
+               and _area(mark['bbox']) / _area(other['bbox']) > 0.75 for other in unique):
+            continue
+        unique.append(mark)
+        unique_polygons.append(polygon)
+    triangles = [polygon for mark, polygon in zip(unique, unique_polygons) if mark['shape'] == 'triangle']
+    for mark in unique:
+        if mark['shape'] != 'circle' or mark['outline_only']:
+            continue
+        box = mark['bbox']
+        center = ((box[0] + box[2]) * width / 2, (box[1] + box[3]) * height / 2)
+        if any(cv2.pointPolygonTest(polygon, center, False) >= 0 for polygon in triangles):
+            mark['shape'] = 'dot'
+    return unique
 
 
 # --------------------------------------------------------------------------- #

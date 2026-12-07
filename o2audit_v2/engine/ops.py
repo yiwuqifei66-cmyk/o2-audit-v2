@@ -1566,6 +1566,15 @@ def chk_component_pairs(params: dict, ctx: dict) -> Res:
     grid = doc.get("_grid") or {}
     cells = grid.get("cells") or []
     if not cells:
+        for line in ctx.get('texts') or []:
+            if line.get('material_id') != doc.get('_material_id') or line.get('page_index') != doc.get('_page_index'):
+                continue
+            match = re.fullmatch(r'\s*([A-Za-z0-9_-]+)\s*(?:→|->)\s*(.*?)\s*', line.get('text', ''))
+            if match:
+                component, model = match.groups()
+                cells.append({'row_id': component, 'col_id': model,
+                              'state': 'present' if model else 'unreadable'})
+    if not cells:
         return Res(None, "COMPONENT_TABLE_MISSING", "证明文件中没有可识别的组件-型号对应表。",
                    [_ev(doc, "未见组件表")])
     pairs: dict[str, str] = {}
@@ -1573,6 +1582,10 @@ def chk_component_pairs(params: dict, ctx: dict) -> Res:
     for cell in cells:
         state = cell.get("state")
         if state == "present":
+            cid, model = str(cell.get('row_id')), str(cell.get('col_id'))
+            if cid not in declared or normalize_model_key(model) != normalize_model_key(declared[cid]):
+                return Res(False, 'COMPONENT_PAIR_MISMATCH', f'组件 {cid} 对应 {model}，与申报不一致。',
+                           [_ev(doc, f'{cid} → {model}')])
             pairs[str(cell.get("row_id"))] = str(cell.get("col_id"))
         elif state == "unreadable":
             unreadable.append(cell)

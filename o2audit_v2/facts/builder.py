@@ -81,6 +81,34 @@ def _touches_border(box: list[float], tol: float = 0.005) -> bool:
     return box[0] <= tol or box[1] <= tol or box[2] >= 1.0 - tol or box[3] >= 1.0 - tol
 
 
+def _merge_line_fragments(lines: list[dict]) -> list[dict]:
+    """Join adjacent baseline fragments without crossing panels or field labels."""
+    merged: list[dict] = []
+    for line in sorted(lines, key=lambda item: (item['bbox'][0], item['bbox'][1])):
+        box = line['bbox']
+        candidates = []
+        for previous in merged:
+            left = previous['bbox']
+            height = max(left[3] - left[1], box[3] - box[1])
+            gap = box[0] - left[2]
+            if (previous.get('panel_id') == line.get('panel_id')
+                    and previous.get('status') == line.get('status')
+                    and -0.01 <= gap <= min(0.08, height * 1.5)
+                    and abs(box[1] + box[3] - left[1] - left[3]) <= 1.1 * height
+                    and _split_field(line.get('text', '')) is None):
+                candidates.append((abs(gap), previous))
+        if not candidates:
+            merged.append(dict(line))
+            continue
+        previous = min(candidates, key=lambda entry: entry[0])[1]
+        left = previous['bbox']
+        previous['text'] = previous['text'].rstrip() + ' ' + line['text'].lstrip()
+        previous['bbox'] = [min(left[0], box[0]), min(left[1], box[1]),
+                            max(left[2], box[2]), max(left[3], box[3])]
+        previous['score'] = min(previous.get('score', 1), line.get('score', 1))
+    return sorted(merged, key=lambda item: (item['bbox'][1], item['bbox'][0]))
+
+
 def _overlap(a: list[float], b: list[float]) -> float:
     w = max(0.0, min(a[2], b[2]) - max(a[0], b[0]))
     h = max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
@@ -158,7 +186,15 @@ def _apply_occlusions(panels: list[dict], occlusions: list[dict]) -> None:
     for occlusion in occlusions:
         for panel in panels:
             for field in panel["fields"]:
-                if field.get("bbox") and _overlap(occlusion["bbox"], field["bbox"]) > 0.5:
+                box = field.get('bbox')
+                if not box:
+                    continue
+                cover = occlusion['bbox']
+                height = box[3] - box[1]
+                adjacent = (field.get('status') == 'unreadable'
+                            and -0.01 <= cover[0] - box[2] <= min(0.08, height * 2)
+                            and min(cover[3], box[3]) - max(cover[1], box[1]) >= height * 0.4)
+                if adjacent or _overlap(box, cover) > 0.2:
                     field["status"] = "unreadable"
                     field["value"] = None
                     if occlusion.get("covers_field") is None:
@@ -217,6 +253,7 @@ def extract_page_facts(
     marks = geo["marks"]
 
     _assign_lines_to_panels(lines, panels)
+    lines = _merge_line_fragments(lines)
     _mark_voided(panels, lines)
     _parse_fields(panels, lines)
     _apply_occlusions(panels, occlusions)

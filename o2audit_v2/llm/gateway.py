@@ -63,9 +63,10 @@ class LLMGateway:
         client: httpx.Client | None = None,
     ) -> None:
         self.model = (model or os.environ.get("O2_LLM_MODEL") or "").strip() or None
-        raw_base = (base_url or os.environ.get("OPENAI_BASE_URL") or "https://api.openai.com/v1").strip()
+        raw_base = (base_url or os.environ.get("O2_LLM_BASE_URL") or os.environ.get("OPENAI_BASE_URL") or "https://api.openai.com/v1").strip()
         self.base_url = raw_base.rstrip("/")
-        self._api_key = (api_key if api_key is not None else os.environ.get("OPENAI_API_KEY", "")).strip()
+        self._api_key = (api_key if api_key is not None else
+                         os.environ.get("O2_LLM_API_KEY") or os.environ.get("OPENAI_API_KEY", "")).strip()
         self.timeout_sec = float(timeout_sec)
         self._client = client
 
