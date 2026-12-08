@@ -10,7 +10,7 @@ o2-audit-v2/
 │   ├── facts.schema.json       #   [Owner: B] 单页视觉客观事实结构契约
 │   └── spec.schema.json        #   [Owner: A] 声明式规则 Spec 与算子依赖契约
 ├── o2audit_v2/
-│   ├── __main__.py             # [Owner: C] 五命令 CLI (build/infer/annotate/iterate/evaluate) 与 serve 入口
+│   ├── __main__.py             # [Owner: C] CLI 入口（build/infer/annotate/iterate/evaluate/plugins/deliver/serve）
 │   ├── official/               # [Owner: C] 官方公开 1.3.1 schemas、哈希与协议校验工具（只读基线）
 │   ├── protocol/               # [Owner: C] 安全路径校验、严格 JSON/JSONL 原子读写
 │   ├── llm/                    # [Owner: A/C] OpenAI 兼容 LLM 网关（语义解析兜底 + 无 Key 自动离线降级）
@@ -19,34 +19,43 @@ o2-audit-v2/
 │   ├── annotate/               # [Owner: B] 细粒度标注指令解析与 bbox 提取（联动 A 整单结论）
 │   ├── engine/                 # [Owner: A] Spec 编译器、五步三值状态机解释器、原子算子库、反馈守门器
 │   ├── rules/                  # [Owner: A] 62 个规则版本 Spec (A 44条 + 合入 B 18条)、传递依赖图、SOP导出
-│   ├── build/                  # [Owner: C] 产物冻结、artifact_manifest 生成与增量缓存复用
+│   ├── build/                  # [Owner: C] 产物冻结、artifact_manifest 生成、增量缓存复用与交付组装
 │   ├── store/                  # [Owner: C] SQLite WAL 状态存储与断点恢复队列
 │   ├── iterate/                # [Owner: C] 教师反馈安全迭代工作流与保护集晋升门禁
-│   ├── plugins/                # [Owner: C] 子进程只读防篡改运行器 + conclusion / evidence / compare 插件
+│   ├── plugins/                # [Owner: C] 子进程只读防篡改运行器 + conclusion / evidence / compare / gate 插件
 │   └── workbench/              # [Owner: C] FastAPI 后端与五大视图前端页面（P-TASK-01..16）
-├── scripts/                    # [Owner: C] 环境初始化、工作台启动、验收与打包脚本
+├── scripts/                    # [Owner: C] 环境初始化、工作台启动、验收与纯净打包脚本
 ├── tests/                      # 三线独立测试目录
 │   ├── specs/                  # [Owner: A] 规则 Spec 与算子单元测试（纯手写 Facts 驱动）
 │   ├── facts/                  # [Owner: B] 视觉抽取、几何/矩阵检测与标注单元测试
-│   └── platform/               # [Owner: C] CLI 契约、插件隔离、断点恢复与工作台 API 测试
-└── docs/                       # 团队分工方案、架构说明与评委运行文档
+│   └── platform/               # [Owner: C] CLI 契约、插件隔离、断点恢复、工作台 API 与交付测试
+└── docs/                       # 团队分工方案、架构说明与评委验收手册（RUNBOOK.md）
 ```
 
-## 2. 协作与分支规范
+## 2. 评委验收与快速运行
+
+完整验收步骤、环境变量与 16 项工作台任务指引请直接查看 **[docs/RUNBOOK.md](docs/RUNBOOK.md)**。
+
+```powershell
+# 1. 同步 Python 3.12 锁定依赖
+$env:PYTHONUTF8 = "1"
+uv sync --python 3.12 --locked
+
+# 2. 运行全量单元测试
+uv run --no-sync pytest tests/facts tests/platform -q
+uv run --no-sync python -m unittest discover -s tests/specs -t .
+
+# 3. 启动本地 Web 审核工作台（默认 http://127.0.0.1:8876）
+powershell -ExecutionPolicy Bypass -File scripts/Start-Workbench.ps1
+
+# 4. 一键生成交付产物并打纯净提交 ZIP（需配置 O2_PACKAGE_ROOT）
+powershell -ExecutionPolicy Bypass -File scripts/Pack-Submission.ps1
+```
+
+> 说明：程序从当前进程环境变量读取 `O2_PACKAGE_ROOT`、`O2_MODELS_DIR` 及可选 `O2_LLM_*` 配置，不依赖 `.env` 文件；提交 ZIP 严格排除 `.env`、`.venv/`、缓存与官方 `references/`。
+
+## 3. 协作与分支规范
 
 - **分支约定**：`a/rules`（角色 A）、`b/vision`（角色 B）、`c/platform`（角色 C），通过 PR 合入 `main`。
 - **提交前缀**：`[A] feat(engine): ...`、`[B] feat(extract): ...`、`[C] feat(build): ...`。
 - **详细分工与里程碑**：见 [docs/TEAM-PLAN-V2.md](docs/TEAM-PLAN-V2.md) 与 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。
-
-## 3. 本地开发环境准备
-
-```powershell
-# 1. 同步 Python 3.12 依赖
-uv sync
-
-# 2. 复制环境变量模板并按需填入本地资料包路径或大模型 API Key
-Copy-Item .env.example .env
-
-# 3. 运行测试
-uv run pytest
-```
